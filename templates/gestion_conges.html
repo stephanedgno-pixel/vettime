@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Demandes de congé en attente</h1>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Employé</th><th>Type</th><th>Du</th><th>Au</th><th>Motif</th></tr>
+  </thead>
+  <tbody>
+  {% for d in demandes %}
+    <tr>
+      <td>{{ d.employe.prenom }} {{ d.employe.nom }}</td>
+      <td>{{ d.type_conge }}</td>
+      <td>{{ d.date_debut }}</td>
+      <td>{{ d.date_fin }}</td>
+      <td>{{ d.motif or "" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">Aucune demande en attente.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

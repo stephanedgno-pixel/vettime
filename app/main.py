@@ -198,3 +198,23 @@ def soumettre_conge(
     )
     db.commit()
     return RedirectResponse(url="/", status_code=303)
+
+
+@app.get("/gestion/conges")
+def gestion_conges(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demandes = (
+        db.query(DemandeConge)
+        .filter(DemandeConge.statut == "en_attente")
+        .order_by(DemandeConge.date_debut)
+        .all()
+    )
+    return templates.TemplateResponse(
+        request, "gestion_conges.html", {"demandes": demandes}
+    )
