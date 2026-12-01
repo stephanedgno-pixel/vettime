@@ -1,5 +1,6 @@
 import os
 import secrets
+from datetime import date
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -13,7 +14,7 @@ from starlette.status import HTTP_303_SEE_OTHER
 
 from app.database import get_db
 from app.heures import calculer_total_heures, regrouper_par_jour
-from app.models import Poincon, Utilisateur
+from app.models import DemandeConge, Employe, Poincon, Utilisateur
 from app.security import verify_password
 
 load_dotenv()
@@ -153,3 +154,47 @@ def logout(request: Request, csrf_token: str = Form(...)):
         raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
     request.session.clear()
     return RedirectResponse(url="/login", status_code=303)
+
+
+@app.get("/conges/nouveau")
+def conges_nouveau(request: Request, user_id: int = Depends(get_current_user)):
+    if "csrf_token" not in request.session:
+        request.session["csrf_token"] = secrets.token_hex(32)
+    return templates.TemplateResponse(request, "conges_nouveau.html")
+
+
+@app.post("/conges")
+def soumettre_conge(
+    request: Request,
+    type_conge: str = Form(...),
+    date_debut: date = Form(...),
+    date_fin: date = Form(...),
+    motif: str = Form(""),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not request.session.get("csrf_token") or csrf_token != request.session.get(
+        "csrf_token"
+    ):
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    if type_conge not in ("vacances", "maladie"):
+        raise HTTPException(status_code=400, detail="type_conge invalide")
+    if date_fin < date_debut:
+        raise HTTPException(status_code=400, detail="date_fin avant date_debut")
+    employe = db.query(Employe).filter(Employe.utilisateur_id == user_id).first()
+    if employe is None:
+        raise HTTPException(status_code=400, detail="Aucun employe lie a ce compte")
+    # statut force cote serveur, jamais provenant du formulaire
+    db.add(
+        DemandeConge(
+            id_employe=employe.id_employe,
+            type_conge=type_conge,
+            date_debut=date_debut,
+            date_fin=date_fin,
+            motif=motif or None,
+            statut="en_attente",
+        )
+    )
+    db.commit()
+    return RedirectResponse(url="/", status_code=303)
