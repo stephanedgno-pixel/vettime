@@ -1,6 +1,6 @@
 import os
 import secrets
-from datetime import date
+from datetime import date, datetime
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -218,3 +218,55 @@ def gestion_conges(
     return templates.TemplateResponse(
         request, "gestion_conges.html", {"demandes": demandes}
     )
+
+
+@app.post("/gestion/conges/{id_demande}/approuver")
+def approuver_conge(
+    request: Request,
+    id_demande: int,
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
+    if demande is None:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    if demande.statut != "en_attente":
+        raise HTTPException(status_code=409, detail="Demande deja traitee")
+    demande.statut = "approuve"
+    demande.approuve_par = user_id
+    demande.approuve_le = datetime.now()
+    db.commit()
+    return RedirectResponse(url="/gestion/conges", status_code=303)
+
+
+@app.post("/gestion/conges/{id_demande}/refuser")
+def refuser_conge(
+    request: Request,
+    id_demande: int,
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
+    if demande is None:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    if demande.statut != "en_attente":
+        raise HTTPException(status_code=409, detail="Demande deja traitee")
+    demande.statut = "refuse"
+    demande.approuve_par = user_id
+    demande.approuve_le = datetime.now()
+    db.commit()
+    return RedirectResponse(url="/gestion/conges", status_code=303)
