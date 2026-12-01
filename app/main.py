@@ -239,6 +239,17 @@ def approuver_conge(
         raise HTTPException(status_code=404, detail="Demande introuvable")
     if demande.statut != "en_attente":
         raise HTTPException(status_code=409, detail="Demande deja traitee")
+    # M4 : validation du solde avant approbation (aucune table mouvements_banque, schema actuel)
+    nb_jours = (demande.date_fin - demande.date_debut).days + 1
+    if demande.type_conge == "vacances":
+        banque = db.query(BanqueVacances).filter(BanqueVacances.id_employe == demande.id_employe).first()
+    elif demande.type_conge == "maladie":
+        banque = db.query(BanqueMaladie).filter(BanqueMaladie.id_employe == demande.id_employe).first()
+    else:
+        banque = None
+    if banque is None or banque.solde_actuel < nb_jours:
+        raise HTTPException(status_code=409, detail="Solde insuffisant pour approuver cette demande")
+    banque.solde_actuel = banque.solde_actuel - nb_jours
     demande.statut = "approuve"
     demande.approuve_par = user_id
     demande.approuve_le = datetime.now()
