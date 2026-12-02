@@ -1,5 +1,6 @@
 import os
 import secrets
+from datetime import date, datetime
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -13,7 +14,14 @@ from starlette.status import HTTP_303_SEE_OTHER
 
 from app.database import get_db
 from app.heures import calculer_total_heures, regrouper_par_jour
-from app.models import Poincon, Utilisateur
+from app.models import (
+    BanqueMaladie,
+    BanqueVacances,
+    DemandeConge,
+    Employe,
+    Poincon,
+    Utilisateur,
+)
 from app.security import verify_password
 
 load_dotenv()
@@ -153,3 +161,138 @@ def logout(request: Request, csrf_token: str = Form(...)):
         raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
     request.session.clear()
     return RedirectResponse(url="/login", status_code=303)
+
+
+@app.get("/conges/nouveau")
+def conges_nouveau(request: Request, user_id: int = Depends(get_current_user)):
+    if "csrf_token" not in request.session:
+        request.session["csrf_token"] = secrets.token_hex(32)
+    return templates.TemplateResponse(request, "conges_nouveau.html")
+
+
+@app.post("/conges")
+def soumettre_conge(
+    request: Request,
+    type_conge: str = Form(...),
+    date_debut: date = Form(...),
+    date_fin: date = Form(...),
+    motif: str = Form(""),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not request.session.get("csrf_token") or csrf_token != request.session.get(
+        "csrf_token"
+    ):
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    if type_conge not in ("vacances", "maladie"):
+        raise HTTPException(status_code=400, detail="type_conge invalide")
+    if date_fin < date_debut:
+        raise HTTPException(status_code=400, detail="date_fin avant date_debut")
+    employe = db.query(Employe).filter(Employe.utilisateur_id == user_id).first()
+    if employe is None:
+        raise HTTPException(status_code=400, detail="Aucun employe lie a ce compte")
+    # statut force cote serveur, jamais provenant du formulaire
+    db.add(
+        DemandeConge(
+            id_employe=employe.id_employe,
+            type_conge=type_conge,
+            date_debut=date_debut,
+            date_fin=date_fin,
+            motif=motif or None,
+            statut="en_attente",
+        )
+    )
+    db.commit()
+    return RedirectResponse(url="/", status_code=303)
+
+
+@app.get("/gestion/conges")
+def gestion_conges(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demandes = (
+        db.query(DemandeConge)
+        .filter(DemandeConge.statut == "en_attente")
+        .order_by(DemandeConge.date_debut)
+        .all()
+    )
+    return templates.TemplateResponse(
+        request, "gestion_conges.html", {"demandes": demandes}
+    )
+
+
+@app.post("/gestion/conges/{id_demande}/approuver")
+def approuver_conge(
+    request: Request,
+    id_demande: int,
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
+    if demande is None:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    if demande.statut != "en_attente":
+        raise HTTPException(status_code=409, detail="Demande deja traitee")
+    # M4 : validation du solde avant approbation (aucune table mouvements_banque, schema actuel)
+    nb_jours = (demande.date_fin - demande.date_debut).days + 1
+    if demande.type_conge == "vacances":
+        banque = (
+            db.query(BanqueVacances)
+            .filter(BanqueVacances.id_employe == demande.id_employe)
+            .first()
+        )
+    elif demande.type_conge == "maladie":
+        banque = (
+            db.query(BanqueMaladie)
+            .filter(BanqueMaladie.id_employe == demande.id_employe)
+            .first()
+        )
+    else:
+        banque = None
+    if banque is None or banque.solde_actuel < nb_jours:
+        raise HTTPException(status_code=409, detail="Solde insuffisant pour approuver cette demande")
+    banque.solde_actuel = banque.solde_actuel - nb_jours
+    demande.statut = "approuve"
+    demande.approuve_par = user_id
+    demande.approuve_le = datetime.now()
+    db.commit()
+    return RedirectResponse(url="/gestion/conges", status_code=303)
+
+
+@app.post("/gestion/conges/{id_demande}/refuser")
+def refuser_conge(
+    request: Request,
+    id_demande: int,
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
+    if demande is None:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    if demande.statut != "en_attente":
+        raise HTTPException(status_code=409, detail="Demande deja traitee")
+    demande.statut = "refuse"
+    demande.approuve_par = user_id
+    demande.approuve_le = datetime.now()
+    db.commit()
+    return RedirectResponse(url="/gestion/conges", status_code=303)
