@@ -14,7 +14,14 @@ from starlette.status import HTTP_303_SEE_OTHER
 
 from app.database import get_db
 from app.heures import calculer_total_heures, regrouper_par_jour
-from app.models import BanqueMaladie, BanqueVacances, DemandeConge, Employe, Poincon, Utilisateur
+from app.models import (
+    BanqueMaladie,
+    BanqueVacances,
+    DemandeConge,
+    Employe,
+    Poincon,
+    Utilisateur,
+)
 from app.security import verify_password
 
 load_dotenv()
