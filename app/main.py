@@ -14,7 +14,7 @@ from starlette.status import HTTP_303_SEE_OTHER
 
 from app.database import get_db
 from app.heures import calculer_total_heures, regrouper_par_jour
-from app.models import DemandeConge, Employe, Poincon, Utilisateur
+from app.models import BanqueMaladie, BanqueVacances, DemandeConge, Employe, Poincon, Utilisateur
 from app.security import verify_password
 
 load_dotenv()
@@ -242,9 +242,17 @@ def approuver_conge(
     # M4 : validation du solde avant approbation (aucune table mouvements_banque, schema actuel)
     nb_jours = (demande.date_fin - demande.date_debut).days + 1
     if demande.type_conge == "vacances":
-        banque = db.query(BanqueVacances).filter(BanqueVacances.id_employe == demande.id_employe).first()
+        banque = (
+            db.query(BanqueVacances)
+            .filter(BanqueVacances.id_employe == demande.id_employe)
+            .first()
+        )
     elif demande.type_conge == "maladie":
-        banque = db.query(BanqueMaladie).filter(BanqueMaladie.id_employe == demande.id_employe).first()
+        banque = (
+            db.query(BanqueMaladie)
+            .filter(BanqueMaladie.id_employe == demande.id_employe)
+            .first()
+        )
     else:
         banque = None
     if banque is None or banque.solde_actuel < nb_jours:
