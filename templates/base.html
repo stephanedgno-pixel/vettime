@@ -4,8 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VetTime</title>
+  <style>
+    nav { background: #1f2937; padding: 0.6rem 1rem; }
+    nav a { color: #e5e7eb; text-decoration: none; margin-right: 1.25rem; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
+  <nav>
+    <a href="/">Accueil</a>
+    <a href="/conges/nouveau">Nouvelle demande</a>
+    {% if request.session.get("role") in ("gerant", "admin") %}
+    <a href="/gestion/conges">Gestion congés</a>
+    {% endif %}
+  </nav>
   {% block content %}{% endblock %}
 </body>
 </html>

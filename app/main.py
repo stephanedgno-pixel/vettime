@@ -85,6 +85,7 @@ def login(
     user = db.query(Utilisateur).filter(Utilisateur.email == email).first()
     if user and user.actif and verify_password(password, user.mot_de_passe_hash):
         request.session["user_id"] = user.id_utilisateur
+        request.session["role"] = user.role.nom
         return RedirectResponse(url="/", status_code=303)
     return templates.TemplateResponse(
         request, "login.html", {"error": "Identifiants invalides"}
