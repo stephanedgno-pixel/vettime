@@ -250,3 +250,5 @@ lors de la revue mais ne sont pas encore implementes :
   mais n est pas encore mise en oeuvre. *A venir.*
 - **Report des ecarts entre horaire planifie et temps reel** : les ecarts ne sont
   pas encore calcules ni reportes. *A venir.*
+
+- **Tests automatises du flux de conges (Issue #5 / M1-M4)** : le flux complet employe -> approbation -> deduction de banque est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.*
