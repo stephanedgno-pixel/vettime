@@ -1,4 +1,8 @@
-import urllib.request, urllib.parse, urllib.error, http.cookiejar, re
+import http.cookiejar
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
 
 BASE = "http://192.168.10.131:8000"
 ADM = ("verify-horaire-adm@vettime.local", "Test1234!")

@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 
 from app.database import SessionLocal
-from app.models import Horaire, Utilisateur, StatutJournee
+from app.models import Horaire, StatutJournee, Utilisateur
 
 load_dotenv()
 
