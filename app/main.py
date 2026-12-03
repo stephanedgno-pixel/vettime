@@ -368,7 +368,7 @@ def horaires_creer_post(
     )
     db.add(h)
     db.commit()
-    return RedirectResponse(url="/gestion/horaires/creer?succes=1", status_code=303)
+    return RedirectResponse(url="/gestion/horaires", status_code=303)
 
 
 @app.get("/gestion/horaires/{id_horaire}/modifier")
@@ -446,4 +446,26 @@ def horaires_modifier_post(
     horaire.heure_fin = heure_fin
     horaire.id_statut = id_statut
     db.commit()
-    return RedirectResponse(url="/gestion/horaires/creer?succes=1", status_code=303)
+    return RedirectResponse(url="/gestion/horaires", status_code=303)
+
+
+@app.get("/gestion/horaires")
+def horaires_liste(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    horaires = (
+        db.query(Horaire)
+        .join(Employe)
+        .order_by(Horaire.date_jour, Employe.nom)
+        .all()
+    )
+    return templates.TemplateResponse(
+        request,
+        "gestion_horaires.html",
+        {"horaires": horaires},
+    )
