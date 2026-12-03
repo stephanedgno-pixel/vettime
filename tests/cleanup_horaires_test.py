@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 
 from app.database import SessionLocal
-from app.models import Horaire, Utilisateur, StatutJournee
+from app.models import Horaire, StatutJournee, Utilisateur
 
 
 def main():
@@ -19,23 +19,30 @@ def main():
     else:
         print("[preuve] aucun horaire test trouve")
 
-    # 1. Supprimer les horaires de test (commit avant de toucher users/employes
-    #    pour respecter la cascade FK employes -> utilisateurs -> horaires)
+    # 1. Supprimer les horaires de test (commit avant users/employes)
     n = db.query(Horaire).filter(Horaire.date_jour == TEST_DATE).delete()
     print(f"[cleanup] horaires de test supprimes: {n}")
     db.commit()
 
-    # 2. Supprimer les comptes de test (cascade DB vers employes, sans horaire restant)
-    nu = db.query(Utilisateur).filter(Utilisateur.email.like("verify-horaire-%")).delete()
+    # 2. Supprimer les comptes de test (cascade DB vers employes)
+    nu = (
+        db.query(Utilisateur)
+        .filter(Utilisateur.email.like("verify-horaire-%"))
+        .delete()
+    )
     print(f"[cleanup] utilisateurs de test supprimes: {nu}")
     db.commit()
 
     reste_h = db.query(Horaire).filter(Horaire.date_jour == TEST_DATE).count()
-    reste_u = db.query(Utilisateur).filter(Utilisateur.email.like("verify-horaire-%")).count()
+    reste_u = (
+        db.query(Utilisateur)
+        .filter(Utilisateur.email.like("verify-horaire-%"))
+        .count()
+    )
     statuts = db.query(StatutJournee).count()
     print(
-        f"[verif] horaires_test_restants={reste_h} users_test_restants={reste_u} "
-        f"statuts_journee={statuts}"
+        f"[verif] horaires_test_restants={reste_h} "
+        f"users_test_restants={reste_u} statuts_journee={statuts}"
     )
     db.close()
 
