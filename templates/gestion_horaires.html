@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Gestion des horaires ( quarts planifiés )</h1>
+<p><a href="/gestion/horaires/creer">Nouveau horaire</a></p>
+{% if horaires %}
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr><th>Employé</th><th>Date</th><th>Début</th><th>Fin</th><th>Statut</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for h in horaires %}
+    <tr>
+      <td>{{ h.employe.prenom }} {{ h.employe.nom }}</td>
+      <td>{{ h.date_jour }}</td>
+      <td>{{ h.heure_debut }}</td>
+      <td>{{ h.heure_fin }}</td>
+      <td>{{ h.statut.libelle if h.statut else "-" }}</td>
+      <td><a href="/gestion/horaires/{{ h.id_horaire }}/modifier">Modifier</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Aucun horaire planifié.</p>
+{% endif %}
+<p><a href="/">Retour à l'accueil</a></p>
+{% endblock %}

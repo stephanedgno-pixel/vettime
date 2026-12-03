@@ -16,6 +16,7 @@
     <a href="/conges/nouveau">Nouvelle demande</a>
     {% if request.session.get("role") in ("gerant", "admin") %}
     <a href="/gestion/conges">Gestion congés</a>
+    <a href="/gestion/horaires">Gestion horaires</a>
     {% endif %}
   </nav>
   {% block content %}{% endblock %}

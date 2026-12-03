@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Créer un horaire (quart)</h1>
+{% if succes %}
+<p style="color:green">Horaire créé avec succès.</p>
+{% endif %}
+<form method="post" action="/gestion/horaires/creer">
+  <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+  <p>
+    <label>Employé :
+      <select name="id_employe" required>
+        {% for e in employes %}
+        <option value="{{ e.id_employe }}">{{ e.prenom }} {{ e.nom }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><label>Date : <input type="date" name="date_jour" required></label></p>
+  <p><label>Heure début : <input type="time" name="heure_debut" required></label></p>
+  <p><label>Heure fin : <input type="time" name="heure_fin" required></label></p>
+  <p>
+    <label>Statut :
+      <select name="id_statut" required>
+        {% for s in statuts %}
+        <option value="{{ s.id_statut }}">{{ s.libelle }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><button type="submit">Créer</button></p>
+</form>
+<p><a href="/">Retour à l'accueil</a></p>
+{% endblock %}

@@ -251,4 +251,5 @@ lors de la revue mais ne sont pas encore implementes :
 - **Report des ecarts entre horaire planifie et temps reel** : les ecarts ne sont
   pas encore calcules ni reportes. *A venir.*
 
-- **Tests automatises du flux de conges (Issue #5 / M1-M4)** : le flux complet employe -> approbation -> deduction de banque est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.*
+- **Tests automatises du flux de conges (Issue #5 / M1-M4)**
+- **Tests automatises du flux d'horaires (Issue #6 / M1-M3)** : le flux creation -> modification -> consultation des horaires est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.* : le flux complet employe -> approbation -> deduction de banque est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.*

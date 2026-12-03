@@ -1,6 +1,6 @@
 import os
 import secrets
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -19,7 +19,9 @@ from app.models import (
     BanqueVacances,
     DemandeConge,
     Employe,
+    Horaire,
     Poincon,
+    StatutJournee,
     Utilisateur,
 )
 from app.security import verify_password
@@ -297,3 +299,173 @@ def refuser_conge(
     demande.approuve_le = datetime.now()
     db.commit()
     return RedirectResponse(url="/gestion/conges", status_code=303)
+
+
+@app.get("/gestion/horaires/creer")
+def horaires_creer_get(
+    request: Request,
+    succes: str | None = None,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    employes = db.query(Employe).join(Utilisateur).order_by(Employe.nom).all()
+    statuts = db.query(StatutJournee).order_by(StatutJournee.id_statut).all()
+    return templates.TemplateResponse(
+        request,
+        "gestion_horaires_creer.html",
+        {"employes": employes, "statuts": statuts, "succes": succes},
+    )
+
+
+@app.post("/gestion/horaires/creer")
+def horaires_creer_post(
+    request: Request,
+    id_employe: int = Form(...),
+    date_jour: date = Form(...),
+    heure_debut: time = Form(...),
+    heure_fin: time = Form(...),
+    id_statut: int = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    employe = db.query(Employe).filter(Employe.id_employe == id_employe).first()
+    if employe is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    statut = db.query(StatutJournee).filter(StatutJournee.id_statut == id_statut).first()
+    if statut is None:
+        raise HTTPException(status_code=404, detail="Statut introuvable")
+    if heure_debut >= heure_fin:
+        raise HTTPException(
+            status_code=400,
+            detail="heure_debut doit etre avant heure_fin",
+        )
+    existe = (
+        db.query(Horaire)
+        .filter(Horaire.id_employe == id_employe, Horaire.date_jour == date_jour)
+        .first()
+    )
+    if existe is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Horaire deja present pour cet employe a cette date",
+        )
+    h = Horaire(
+        id_employe=id_employe,
+        date_jour=date_jour,
+        heure_debut=heure_debut,
+        heure_fin=heure_fin,
+        id_statut=id_statut,
+    )
+    db.add(h)
+    db.commit()
+    return RedirectResponse(url="/gestion/horaires", status_code=303)
+
+
+@app.get("/gestion/horaires/{id_horaire}/modifier")
+def horaires_modifier_get(
+    request: Request,
+    id_horaire: int,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    horaire = db.query(Horaire).filter(Horaire.id_horaire == id_horaire).first()
+    if horaire is None:
+        raise HTTPException(status_code=404, detail="Horaire introuvable")
+    employes = db.query(Employe).join(Utilisateur).order_by(Employe.nom).all()
+    statuts = db.query(StatutJournee).order_by(StatutJournee.id_statut).all()
+    return templates.TemplateResponse(
+        request,
+        "gestion_horaires_modifier.html",
+        {"horaire": horaire, "employes": employes, "statuts": statuts},
+    )
+
+
+@app.post("/gestion/horaires/{id_horaire}/modifier")
+def horaires_modifier_post(
+    request: Request,
+    id_horaire: int,
+    id_employe: int = Form(...),
+    date_jour: date = Form(...),
+    heure_debut: time = Form(...),
+    heure_fin: time = Form(...),
+    id_statut: int = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    horaire = db.query(Horaire).filter(Horaire.id_horaire == id_horaire).first()
+    if horaire is None:
+        raise HTTPException(status_code=404, detail="Horaire introuvable")
+    employe = db.query(Employe).filter(Employe.id_employe == id_employe).first()
+    if employe is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    statut = db.query(StatutJournee).filter(StatutJournee.id_statut == id_statut).first()
+    if statut is None:
+        raise HTTPException(status_code=404, detail="Statut introuvable")
+    if heure_debut >= heure_fin:
+        raise HTTPException(
+            status_code=400,
+            detail="heure_debut doit etre avant heure_fin",
+        )
+    conflit = (
+        db.query(Horaire)
+        .filter(
+            Horaire.id_employe == id_employe,
+            Horaire.date_jour == date_jour,
+            Horaire.id_horaire != id_horaire,
+        )
+        .first()
+    )
+    if conflit is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Horaire deja present pour cet employe a cette date",
+        )
+    horaire.id_employe = id_employe
+    horaire.date_jour = date_jour
+    horaire.heure_debut = heure_debut
+    horaire.heure_fin = heure_fin
+    horaire.id_statut = id_statut
+    db.commit()
+    return RedirectResponse(url="/gestion/horaires", status_code=303)
+
+
+@app.get("/gestion/horaires")
+def horaires_liste(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    horaires = (
+        db.query(Horaire)
+        .join(Employe)
+        .order_by(Horaire.date_jour, Employe.nom)
+        .all()
+    )
+    return templates.TemplateResponse(
+        request,
+        "gestion_horaires.html",
+        {"horaires": horaires},
+    )
