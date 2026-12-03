@@ -123,7 +123,6 @@ def main():
     print("GET /gestion/horaires (employe):", code, "(attendu 403)")
     code, _ = call(op, "/gestion/horaires/99999/modifier")
     print("GET modifier id=99999:", code, "(attendu 404)")
-    tok3 = get_token(call(op, "/gestion/horaires/creer")[1])
     fields_nocsrf = {
         "id_employe": emp_id,
         "date_jour": TEST_DATE,
