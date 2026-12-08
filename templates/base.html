@@ -17,6 +17,7 @@
     {% if request.session.get("role") in ("gerant", "admin") %}
     <a href="/gestion/conges">Gestion congés</a>
     <a href="/gestion/horaires">Gestion horaires</a>
+    <a href="/gestion/poincons">Gestion poinçons</a>
     {% endif %}
   </nav>
   {% block content %}{% endblock %}

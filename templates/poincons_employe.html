@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Poinçons de {{ employe.prenom }} {{ employe.nom }}</h1>
+<p><a href="/gestion/poincons">← Retour</a></p>
+<table>
+  <thead>
+    <tr><th>ID</th><th>Type</th><th>Horodatage</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for p in poincons %}
+    <tr>
+      <td>{{ p.id_poincon }}</td>
+      <td>{{ p.type_poincon }}</td>
+      <td>{{ p.horodatage }}</td>
+      <td><a href="/gestion/poincons/{{ p.id_poincon }}/corriger">Corriger</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

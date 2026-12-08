@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Corriger le poinçon #{{ poincon.id_poincon }}</h1>
+<p>Employé : {{ employe.prenom }} {{ employe.nom }}</p>
+<form method="post" action="/gestion/poincons/{{ poincon.id_poincon }}/corriger">
+  <input type="hidden" name="csrf_token" value="{{ request.session.csrf_token }}">
+  <label>Type
+    <select name="type_poincon">
+      <option value="entree" {% if poincon.type_poincon == 'entree' %}selected{% endif %}>entrée</option>
+      <option value="sortie" {% if poincon.type_poincon == 'sortie' %}selected{% endif %}>sortie</option>
+    </select>
+  </label>
+  <label>Horodatage
+    <input type="datetime-local" name="horodatage" value="{{ poincon.horodatage.strftime('%Y-%m-%dT%H:%M') }}">
+  </label>
+  <button type="submit">Enregistrer</button>
+</form>
+<p><a href="/gestion/poincons/{{ employe.id_employe }}">← Retour</a></p>
+{% endblock %}
