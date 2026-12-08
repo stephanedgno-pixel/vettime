@@ -24,6 +24,7 @@ from app.models import (
     StatutJournee,
     Utilisateur,
 )
+from app.rapports import generer_rapport
 from app.security import verify_password
 
 load_dotenv()
@@ -563,4 +564,46 @@ def poincon_corriger_post(
     )
     return RedirectResponse(
         url=f"/gestion/poincons/{employe.id_employe}", status_code=303
+    )
+
+@app.get("/gestion/rapports")
+def rapports(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    debut: str = None,
+    fin: str = None,
+    employe_id: int = None,
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    rapport = None
+    if debut and fin:
+        try:
+            d = datetime.strptime(debut, "%Y-%m-%d").date()
+            f = datetime.strptime(fin, "%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Dates invalides (AAAA-MM-JJ)")
+        if d > f:
+            raise HTTPException(
+                status_code=400, detail="Date de debut apres la date de fin"
+            )
+        ids = [employe_id] if employe_id else None
+        if employe_id:
+            emp = db.query(Employe).filter(Employe.id_employe == employe_id).first()
+            if emp is None:
+                raise HTTPException(status_code=404, detail="Employe introuvable")
+        rapport = generer_rapport(db, d, f, ids)
+    employes = db.query(Employe).order_by(Employe.nom, Employe.prenom).all()
+    return templates.TemplateResponse(
+        request,
+        "gestion_rapports.html",
+        {
+            "rapport": rapport,
+            "employes": employes,
+            "debut": debut,
+            "fin": fin,
+            "employe_id": employe_id,
+        },
     )

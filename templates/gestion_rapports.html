@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rapport de presence</h1>
+<form method="get" action="/gestion/rapports">
+  <label>De <input type="date" name="debut" value="{{ debut or '' }}"></label>
+  <label>a <input type="date" name="fin" value="{{ fin or '' }}"></label>
+  <label>Employe
+    <select name="employe_id">
+      <option value="">Tous</option>
+      {% for e in employes %}
+      <option value="{{ e.id_employe }}" {% if employe_id and e.id_employe == employe_id %}selected{% endif %}>{{ e.nom }} {{ e.prenom }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Generer</button>
+</form>
+
+{% if rapport is not none %}
+{% for r in rapport %}
+  <h2>{{ r.employe.nom }} {{ r.employe.prenom }}</h2>
+  <table border="1">
+    <thead>
+      <tr><th>Semaine</th><th>Travaillees</th><th>Prevues</th><th>Retard</th><th>Ecart</th><th>H.S. (&gt;40h)</th></tr>
+    </thead>
+    <tbody>
+    {% for l in r.lignes %}
+      <tr>
+        <td>{{ l.semaine[0] }}-S{{ l.semaine[1] }}</td>
+        <td>{{ (l.heures_travaillees.total_seconds() / 3600) | round(1) }} h</td>
+        <td>{{ (l.heures_prevues.total_seconds() / 3600) | round(1) }} h</td>
+        <td>{{ (l.retard.total_seconds() / 3600) | round(1) }} h</td>
+        <td>{% if l.ecart.total_seconds() != 0 %}<strong>{{ (l.ecart.total_seconds() / 3600) | round(1) }} h</strong>{% else %}0.0 h{% endif %}</td>
+        <td>{{ (l.heures_sup.total_seconds() / 3600) | round(1) }} h</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th>Total</th><th>{{ (r.total_travaillees.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_prevues.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_retard.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_ecart.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_sup.total_seconds() / 3600) | round(1) }} h</th></tr>
+    </tfoot>
+  </table>
+{% endfor %}
+{% endif %}
+{% endblock %}
