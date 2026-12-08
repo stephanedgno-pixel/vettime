@@ -469,3 +469,98 @@ def horaires_liste(
         "gestion_horaires.html",
         {"horaires": horaires},
     )
+
+@app.get("/gestion/poincons")
+def poincons_gestion(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    employes = db.query(Employe).order_by(Employe.nom, Employe.prenom).all()
+    return templates.TemplateResponse(
+        request, "gestion_poincons.html", {"employes": employes}
+    )
+
+
+@app.get("/gestion/poincons/{id_employe}")
+def poincons_employe(
+    request: Request,
+    id_employe: int,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    employe = db.query(Employe).filter(Employe.id_employe == id_employe).first()
+    if employe is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    poincons = (
+        db.query(Poincon)
+        .filter(Poincon.id_utilisateur == employe.utilisateur_id)
+        .order_by(Poincon.horodatage.desc())
+        .all()
+    )
+    return templates.TemplateResponse(
+        request, "poincons_employe.html", {"employe": employe, "poincons": poincons}
+    )
+
+
+@app.get("/gestion/poincons/{id_poincon}/corriger")
+def poincon_corriger_get(
+    request: Request,
+    id_poincon: int,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    poincon = db.query(Poincon).filter(Poincon.id_poincon == id_poincon).first()
+    if poincon is None:
+        raise HTTPException(status_code=404, detail="Poincon introuvable")
+    employe = (
+        db.query(Employe).filter(Employe.utilisateur_id == poincon.id_utilisateur).first()
+    )
+    return templates.TemplateResponse(
+        request, "poincon_corriger.html", {"poincon": poincon, "employe": employe}
+    )
+
+
+@app.post("/gestion/poincons/{id_poincon}/corriger")
+def poincon_corriger_post(
+    request: Request,
+    id_poincon: int,
+    type_poincon: str = Form(...),
+    horodatage: str = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(status_code=403, detail="Acces refuse : gerant ou admin requis")
+    poincon = db.query(Poincon).filter(Poincon.id_poincon == id_poincon).first()
+    if poincon is None:
+        raise HTTPException(status_code=404, detail="Poincon introuvable")
+    if type_poincon not in ("entree", "sortie"):
+        raise HTTPException(status_code=400, detail="Type de poincon invalide")
+    try:
+        dt = datetime.fromisoformat(horodatage.replace(" ", "T"))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Horodatage invalide")
+    poincon.type_poincon = type_poincon
+    poincon.horodatage = dt
+    db.commit()
+    employe = (
+        db.query(Employe).filter(Employe.utilisateur_id == poincon.id_utilisateur).first()
+    )
+    return RedirectResponse(
+        url=f"/gestion/poincons/{employe.id_employe}", status_code=303
+    )
