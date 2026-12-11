@@ -32,7 +32,30 @@
         <td>{% if l.ecart.total_seconds() != 0 %}<strong>{{ (l.ecart.total_seconds() / 3600) | round(1) }} h</strong>{% else %}0.0 h{% endif %}</td>
         <td>{{ (l.heures_sup.total_seconds() / 3600) | round(1) }} h</td>
       </tr>
-    {% endfor %}
+      {% for j in l.jours %}
+      <tr class="discordance{% if j.statut == 'perime' %} perime{% elif j.statut == 'approuve' %} approuve{% endif %}">
+        <td colspan="4">
+          Discordance {{ j.date_jour }}&nbsp;:
+          {% if j.ecart.total_seconds() > 0 %}+{% endif %}{{ (j.ecart.total_seconds() / 3600) | round(1) }} h
+          {% if j.statut == 'approuve' %}&nbsp;&mdash;&nbsp;&#10004; Approuv&eacute; par {{ j.approuve_par }} le {{ j.approuve_le }}{% endif %}
+          {% if j.statut == 'perime' %}&nbsp;&mdash;&nbsp;&#9888; P&eacute;rim&eacute; (donn&eacute;es modifi&eacute;es), &agrave; re-approuver{% endif %}
+        </td>
+        <td colspan="2">
+          {% if j.statut != 'approuve' %}
+          <form method="post" action="/gestion/rapports/approbations">
+            <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+            <input type="hidden" name="id_employe" value="{{ r.employe.id_employe }}">
+            <input type="hidden" name="date_jour" value="{{ j.date_jour }}">
+            <input type="hidden" name="empreinte" value="{{ j.empreinte }}">
+            <button type="submit">Approuver</button>
+          </form>
+          {% else %}
+          <em>d&eacute;j&agrave; approuv&eacute;</em>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
     </tbody>
     <tfoot>
       <tr><th>Total</th><th>{{ (r.total_travaillees.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_prevues.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_retard.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_ecart.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_sup.total_seconds() / 3600) | round(1) }} h</th></tr>

@@ -2,12 +2,15 @@
 # Modèles ORM (SQLAlchemy 2.0) — 11 tables du schéma v1.1 (validé cliente 2026-11-03)
 # LOI 25 (dès la conception) : minimisation — on mappe UNIQUEMENT les champs
 # nécessaires à la paie (aucun surplus). Rétention 7 ans gérée à l'export comptable.
+from datetime import date, timedelta
+
 from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
     ForeignKey,
     Integer,
+    Interval,
     Numeric,
     String,
     Text,
@@ -207,3 +210,24 @@ class Poincon(Base):
     horodatage: Mapped[DateTime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )
+
+
+# ---------- Approbation de discordance (Issue #9 / M1) ----------
+class ApprobationDiscordance(Base):
+    __tablename__ = "approbations_discordance"
+    id_approbation: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id_employe: Mapped[int] = mapped_column(
+        ForeignKey("employes.id_employe"), nullable=False
+    )
+    date_jour: Mapped[date] = mapped_column(Date, nullable=False)
+    empreinte_entrees: Mapped[str] = mapped_column(String(64), nullable=False)
+    ecart_approuve: Mapped[timedelta] = mapped_column(Interval, nullable=False)
+    approuve_par_id: Mapped[int | None] = mapped_column(
+        ForeignKey("utilisateurs.id_utilisateur")
+    )
+    approuve_le: Mapped[DateTime] = mapped_column(DateTime, default=func.now())
+    statut: Mapped[str] = mapped_column(String(20), default="approuve")
+    approuve_par_user: Mapped["Utilisateur | None"] = relationship("Utilisateur")
+
+    # Une seule approbation courante par (employe, jour) ; un nouveau remplace l'ancien.
+    __table_args__ = (UniqueConstraint("id_employe", "date_jour"),)
