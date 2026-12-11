@@ -178,3 +178,19 @@ CREATE TABLE poincons (
     type_poincon    VARCHAR(10) NOT NULL,  -- "entree" | "sortie"
     horodatage      TIMESTAMP NOT NULL DEFAULT NOW()  -- heure serveur
 );
+
+-- ---------- Approbation de discordance (issue #9 / M1) ----------
+CREATE TABLE approbations_discordance (
+    id_approbation    SERIAL PRIMARY KEY,
+    id_employe        INT NOT NULL REFERENCES employes(id_employe),
+    date_jour         DATE NOT NULL,
+    empreinte_entrees VARCHAR(64) NOT NULL,
+    ecart_approuve    INTERVAL NOT NULL,
+    approuve_par_id   INT REFERENCES utilisateurs(id_utilisateur),
+    approuve_le       TIMESTAMP NOT NULL DEFAULT NOW(),
+    statut            VARCHAR(20) NOT NULL DEFAULT 'approuve',
+    UNIQUE (id_employe, date_jour)
+);
+-- [VALIDÉ CLIENTE] Discordance approuvée par admin OU gérant (règle #6).
+-- Empreinte SHA-256 des entrées (horaire + poincons) : invalide l'approbation
+-- si les données changent. Une seule approbation courante par (employe, jour).

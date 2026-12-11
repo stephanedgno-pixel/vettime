@@ -1,6 +1,6 @@
 import os
 import secrets
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -13,8 +13,12 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.status import HTTP_303_SEE_OTHER
 
 from app.database import get_db
-from app.heures import calculer_total_heures, regrouper_par_jour
+from app.heures import (
+    calculer_total_heures,
+    regrouper_par_jour,
+)
 from app.models import (
+    ApprobationDiscordance,
     BanqueMaladie,
     BanqueVacances,
     DemandeConge,
@@ -24,7 +28,11 @@ from app.models import (
     StatutJournee,
     Utilisateur,
 )
-from app.rapports import generer_rapport
+from app.rapports import (
+    calculer_heures_prevues,
+    empreinte_horaire,
+    generer_rapport,
+)
 from app.security import verify_password
 
 load_dotenv()
@@ -607,3 +615,90 @@ def rapports(
             "employe_id": employe_id,
         },
     )
+
+
+@app.post("/gestion/rapports/approbations")
+def approuver_discordance(
+    request: Request,
+    id_employe: int = Form(...),
+    date_jour: date = Form(...),
+    empreinte: str = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # CSRF : meme garde que les autres routes.
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    # Role admin OU gerant (regle cliente #6 : pas seulement admin).
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom not in ("gerant", "admin"):
+        raise HTTPException(
+            status_code=403, detail="Acces refuse : gerant ou admin requis"
+        )
+    # Rechargement des donnees VIVANTES (jamais fournies par le client).
+    emp = db.query(Employe).filter(Employe.id_employe == id_employe).first()
+    if emp is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    horaire = (
+        db.query(Horaire)
+        .filter(Horaire.id_employe == id_employe, Horaire.date_jour == date_jour)
+        .first()
+    )
+    if horaire is None:
+        raise HTTPException(status_code=404, detail="Aucun horaire pour cette date")
+    poincons_jour = (
+        db.query(Poincon)
+        .filter(Poincon.id_utilisateur == emp.utilisateur_id)
+        .filter(Poincon.horodatage >= datetime.combine(date_jour, datetime.min.time()))
+        .filter(Poincon.horodatage <= datetime.combine(date_jour, datetime.max.time()))
+        .all()
+    )
+    # Recalcul cote serveur de l'empreinte.
+    empreinte_calculee = empreinte_horaire(horaire, poincons_jour)
+    if empreinte_calculee != empreinte:
+        # Les donnees ont change depuis l'affichage du rapport -> 409.
+        raise HTTPException(
+            status_code=409,
+            detail="Donnees perimees : actualisez le rapport avant d'approuver",
+        )
+    # Verification qu'il y a bien une discordance a approuver.
+    ht = calculer_total_heures(poincons_jour)
+    hp = calculer_heures_prevues([horaire])
+    ecart = ht - hp
+    if ecart == timedelta():
+        raise HTTPException(
+            status_code=409, detail="Aucune discordance a approuver pour cette date"
+        )
+    # Upsert : une seule approbation courante par (employe, jour).
+    # Mise a jour en place si elle existe (evite la violation de UNIQUE
+    # (id_employe, date_jour) lors du delete+insert).
+    exist = (
+        db.query(ApprobationDiscordance)
+        .filter(
+            ApprobationDiscordance.id_employe == id_employe,
+            ApprobationDiscordance.date_jour == date_jour,
+        )
+        .first()
+    )
+    if exist is not None:
+        exist.empreinte_entrees = empreinte_calculee
+        exist.ecart_approuve = ecart
+        exist.approuve_par_id = user_id
+        exist.approuve_le = datetime.now()
+        exist.statut = "approuve"
+    else:
+        db.add(
+            ApprobationDiscordance(
+                id_employe=id_employe,
+                date_jour=date_jour,
+                empreinte_entrees=empreinte_calculee,
+                ecart_approuve=ecart,
+                approuve_par_id=user_id,
+                approuve_le=datetime.now(),
+                statut="approuve",
+            )
+        )
+    db.commit()
+    return RedirectResponse(url="/gestion/rapports", status_code=303)
