@@ -1,3 +1,4 @@
+# ruff: noqa: E402
 # verify_approbations_e2e.py — Issue #9 / M1 (E2E via TestClient, code neuf)
 # Scenarios :
 #  A. Admin approuve (empreinte correcte) -> 303, puis rapport affiche "Approuve".
@@ -5,24 +6,25 @@
 #  C. Employe (non admin/gerant) -> 403 sur le rapport.
 #  D. Modification d'un poincon -> re-GET affiche "Perime".
 #  E. Upsert : re-approuver -> 303, exactement 1 enregistrement.
-import os
-import re
-import sys
-from datetime import date, datetime, time
+import os  # noqa: E402
+import re  # noqa: E402
+import sys  # noqa: E402
+from datetime import date, datetime, time  # noqa: E402
 
 # Forcer https_only=False AVANT d'importer l'app (sinon cookie Secure ->
 # CSRF casse en test car le client ne renvoie pas le cookie sur HTTP).
 os.environ["VETTIME_HTTPS_ONLY"] = "false"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv()
 
-from fastapi.testclient import TestClient
-from app.main import app
-from app.database import SessionLocal
-from app.models import ApprobationDiscordance, Poincon, Utilisateur
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.database import SessionLocal  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import ApprobationDiscordance, Poincon, Utilisateur  # noqa: E402
 
 TEST_ADMIN = "qa-admin@vettime.local"
 TEST_ADMIN_PW = "Qa!Approb2026"

@@ -1,18 +1,19 @@
+# ruff: noqa: E402
 # setup_approbations_test.py — Issue #9 / M1 (E2E)
 # Cree un admin de test, un employe de test, un horaire et des poincons
 # produisant une discordance connue pour la date TEST_DATE.
-import os
-import sys
-from datetime import date, datetime, time
+import os  # noqa: E402
+import sys  # noqa: E402
+from datetime import date, datetime, time  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv()
 
-from app.database import SessionLocal
-from app.models import Employe, Horaire, Poincon, Role, Utilisateur
-from app.security import hash_password
+from app.database import SessionLocal  # noqa: E402
+from app.models import Employe, Horaire, Poincon, Role, Utilisateur  # noqa: E402
+from app.security import hash_password  # noqa: E402
 
 TEST_ADMIN = "qa-admin@vettime.local"
 TEST_ADMIN_PW = "Qa!Approb2026"

@@ -1,16 +1,17 @@
+# ruff: noqa: E402
 # cleanup_approbations_test.py — Issue #9 / M1 (E2E)
 # Supprime les donnees de test creees par setup_approbations_test.py.
-import os
-import sys
-from datetime import date, datetime
+import os  # noqa: E402
+import sys  # noqa: E402
+from datetime import date, datetime  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv()
 
-from app.database import SessionLocal
-from app.models import (
+from app.database import SessionLocal  # noqa: E402
+from app.models import (  # noqa: E402
     ApprobationDiscordance,
     Employe,
     Horaire,
