@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import text
+from sqlalchemy import text, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -256,30 +256,36 @@ def approuver_conge(
     demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
     if demande is None:
         raise HTTPException(status_code=404, detail="Demande introuvable")
-    if demande.statut != "en_attente":
-        raise HTTPException(status_code=409, detail="Demande deja traitee")
-    # M4 : validation du solde avant approbation (aucune table mouvements_banque, schema actuel)
     nb_jours = (demande.date_fin - demande.date_debut).days + 1
     if demande.type_conge == "vacances":
-        banque = (
-            db.query(BanqueVacances)
-            .filter(BanqueVacances.id_employe == demande.id_employe)
-            .first()
-        )
+        banque_modele = BanqueVacances
     elif demande.type_conge == "maladie":
-        banque = (
-            db.query(BanqueMaladie)
-            .filter(BanqueMaladie.id_employe == demande.id_employe)
-            .first()
-        )
+        banque_modele = BanqueMaladie
     else:
-        banque = None
-    if banque is None or banque.solde_actuel < nb_jours:
-        raise HTTPException(status_code=409, detail="Solde insuffisant pour approuver cette demande")
-    banque.solde_actuel = banque.solde_actuel - nb_jours
-    demande.statut = "approuve"
-    demande.approuve_par = user_id
-    demande.approuve_le = datetime.now()
+        raise HTTPException(status_code=400, detail="type_conge invalide")
+
+    # Claim atomique : la condition est reevaluee par PostgreSQL a l ecriture.
+    claim = (
+        update(DemandeConge)
+        .where(DemandeConge.id_demande == id_demande)
+        .where(DemandeConge.statut == "en_attente")
+        .values(statut="approuve", approuve_par=user_id, approuve_le=datetime.now())
+    )
+    if db.execute(claim).rowcount != 1:
+        raise HTTPException(status_code=409, detail="Demande deja traitee")
+
+    # Debit conditionnel : l invariant est verifie au moment de l ecriture.
+    debit = (
+        update(banque_modele)
+        .where(banque_modele.id_employe == demande.id_employe)
+        .where(banque_modele.solde_actuel >= nb_jours)
+        .values(solde_actuel=banque_modele.solde_actuel - nb_jours)
+    )
+    if db.execute(debit).rowcount != 1:
+        raise HTTPException(
+            status_code=409, detail="Solde insuffisant pour approuver cette demande"
+        )
+
     db.commit()
     return RedirectResponse(url="/gestion/conges", status_code=303)
 
@@ -301,11 +307,14 @@ def refuser_conge(
     demande = db.query(DemandeConge).filter(DemandeConge.id_demande == id_demande).first()
     if demande is None:
         raise HTTPException(status_code=404, detail="Demande introuvable")
-    if demande.statut != "en_attente":
+    refus = (
+        update(DemandeConge)
+        .where(DemandeConge.id_demande == id_demande)
+        .where(DemandeConge.statut == "en_attente")
+        .values(statut="refuse", approuve_par=user_id, approuve_le=datetime.now())
+    )
+    if db.execute(refus).rowcount != 1:
         raise HTTPException(status_code=409, detail="Demande deja traitee")
-    demande.statut = "refuse"
-    demande.approuve_par = user_id
-    demande.approuve_le = datetime.now()
     db.commit()
     return RedirectResponse(url="/gestion/conges", status_code=303)
 
