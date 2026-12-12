@@ -24,7 +24,10 @@ employés absents) vs des **jours ouverts** (gardes, majoration) ?
 ## 4. Banques de congés / maladie — dates de renouvellement
 Confirmes-tu : **vacances renouvelées ~1er mai**, **maladie renouvelée ~1er
 janvier** ? Le solde non utilisé est-il perdu ou reporté ?
-- [ ] Réponse : __________
+- [x] Réponse (validée 2026-12-11) : vacances renouvelées ~1er mai par
+  **attribution manuelle de l'administrateur**. Pas de report automatique :
+  le report est **exceptionnel**, validé explicitement et motivé. Maladie
+  inchangée : solde **payé** (cash-out) si inutilisé au ~1er janvier.
 
 ## 5. Correction après verrouillage de paie
 Si une ASV oublie un punch et que la paie est déjà versée (période verrouillée),

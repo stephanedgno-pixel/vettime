@@ -246,8 +246,12 @@ lors de la revue mais ne sont pas encore implementes :
 
 - **Historique et mouvements des banques de conges** : le modele actuel conserve
   uniquement un solde (`solde_actuel` dans `banques_vacances` / `banques_maladie`),
-  sans journal des mouvements. Une conception type *ledger* a ete documentee (ADR-006)
-  mais n est pas encore mise en oeuvre. *A venir.*
+  sans journal des mouvements. Une conception type *ledger* est pressentie mais
+  n est pas encore documentee ni mise en oeuvre. *A venir.*
+- **Renouvellement des banques de vacances (issue #10, regle validee 2026-12-11)**
+  : attribution annuelle **manuelle** par l administrateur (~1er mai), report
+  seulement exceptionnel et motive (voir ADR-003). La logique d attribution
+  n est pas encore implementee. *A venir.*
 - **Report des ecarts entre horaire planifie et temps reel** : les ecarts ne sont
   pas encore calcules ni reportes. *A venir.*
 

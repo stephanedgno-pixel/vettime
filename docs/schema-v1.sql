@@ -140,7 +140,7 @@ CREATE TABLE demandes_conge (
 );
 -- [VALIDÉ CLIENTE] Approbation par admin OU gérant (règle #6).
 
--- ---------- Banques de vacances (issue #10) [PROPOSÉ] ----------
+-- ---------- Banques de vacances (issue #10) [TABLE EN PLACE, attribution a venir] ----------
 CREATE TABLE banques_vacances (
     id_banque     SERIAL PRIMARY KEY,
     id_employe    INT NOT NULL REFERENCES employes(id_employe) UNIQUE,
@@ -148,7 +148,9 @@ CREATE TABLE banques_vacances (
     renouvellement DATE,  -- ~1er mai
     annee         INT
 );
--- [VALIDÉ CLIENTE] Renouvellement (~1er mai) : solde REPORTÉ (carry-over).
+-- [VALIDÉ CLIENTE 2026-12-11] Renouvellement (~1er mai) : attribution MANUELLE
+-- par l'administrateur. Report seulement exceptionnel, validé et motivé.
+-- Aucun report automatique.
 
 -- ---------- Banques de maladie (issue #11) [PROPOSÉ] ----------
 CREATE TABLE banques_maladie (
