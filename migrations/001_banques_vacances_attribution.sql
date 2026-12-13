@@ -1,4 +1,4 @@
--- Migration 001 — attribution annuelle manuelle des vacances (issue #10)
+-- Migration 001 - attribution annuelle manuelle des vacances (issue #10)
 -- A appliquer sur une base deja creee depuis docs/schema-v1.sql (v1.1).
 
 ALTER TABLE banques_vacances
