@@ -7,10 +7,13 @@ ALTER TABLE banques_vacances
     ADD COLUMN IF NOT EXISTS motif_report TEXT,
     ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0;
 
--- Backfill : le solde historique devient l'allocation initiale.
--- Les lignes deja attribuees ne sont pas ecrasees.
+-- Backfill technique : initialise la trace d attribution pour les lignes
+-- existantes. Ce n'est PAS necessairement l'allocation annuelle historique
+-- reelle : elle n'etait pas tracee avant l'issue #10. Les soldes negatifs
+-- (corrections de paie) donnent jours_alloues = 0. solde_actuel n'est jamais
+-- modifie. Les lignes deja attribuees ne sont pas ecrasees.
 UPDATE banques_vacances
-SET jours_alloues = solde_actuel,
+SET jours_alloues = CASE WHEN solde_actuel > 0 THEN solde_actuel ELSE 0 END,
     jours_reportes = 0
 WHERE jours_alloues = 0
   AND solde_actuel <> 0;
