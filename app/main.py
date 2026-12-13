@@ -183,6 +183,45 @@ def conges_nouveau(request: Request, user_id: int = Depends(get_current_user)):
     return templates.TemplateResponse(request, "conges_nouveau.html")
 
 
+@app.get("/conges/solde")
+def conges_solde(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    employe = db.query(Employe).filter(Employe.utilisateur_id == user_id).first()
+    if employe is None:
+        return templates.TemplateResponse(
+            request,
+            "conges_solde.html",
+            {
+                "employe": None,
+                "banque": None,
+                "message": "Aucun dossier employé associé à votre compte",
+            },
+        )
+    banque = (
+        db.query(BanqueVacances)
+        .filter(BanqueVacances.id_employe == employe.id_employe)
+        .first()
+    )
+    if banque is None:
+        return templates.TemplateResponse(
+            request,
+            "conges_solde.html",
+            {
+                "employe": employe,
+                "banque": None,
+                "message": "Aucune attribution enregistrée",
+            },
+        )
+    return templates.TemplateResponse(
+        request,
+        "conges_solde.html",
+        {"employe": employe, "banque": banque, "message": None},
+    )
+
+
 @app.post("/conges")
 def soumettre_conge(
     request: Request,
