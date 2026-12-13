@@ -145,12 +145,19 @@ CREATE TABLE banques_vacances (
     id_banque     SERIAL PRIMARY KEY,
     id_employe    INT NOT NULL REFERENCES employes(id_employe) UNIQUE,
     solde_actuel  DECIMAL(6,2) NOT NULL DEFAULT 0,
+    jours_alloues DECIMAL(6,2) NOT NULL DEFAULT 0,  -- attribution annuelle
+    jours_reportes DECIMAL(6,2) NOT NULL DEFAULT 0, -- report exceptionnel
+    motif_report  TEXT,  -- obligatoire si jours_reportes > 0
+    version       INT NOT NULL DEFAULT 0,  -- verrou optimiste
     renouvellement DATE,  -- ~1er mai
     annee         INT
 );
 -- [VALIDÉ CLIENTE 2026-12-11] Renouvellement (~1er mai) : attribution MANUELLE
 -- par l'administrateur. Report seulement exceptionnel, validé et motivé.
--- Aucun report automatique.
+-- Aucun report automatique. Une seule attribution par employe et par annee ;
+-- progression stricte (annee NULL ou < nouvelle annee).
+-- Backfill lors de l'ajout des colonnes : jours_alloues = solde_actuel,
+-- jours_reportes = 0 (aucune attribution precedente n'etait tracée).
 
 -- ---------- Banques de maladie (issue #11) [PROPOSÉ] ----------
 CREATE TABLE banques_maladie (

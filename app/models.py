@@ -179,6 +179,10 @@ class BanqueVacances(Base):
         ForeignKey("employes.id_employe"), nullable=False, unique=True
     )
     solde_actuel: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    jours_alloues: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    jours_reportes: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    motif_report: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer, default=0)
     renouvellement: Mapped[Date | None] = mapped_column(Date)
     annee: Mapped[int | None] = mapped_column(Integer)
     employe: Mapped["Employe"] = relationship(back_populates="banque_vacances")
