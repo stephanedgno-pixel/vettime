@@ -275,11 +275,14 @@ def approuver_conge(
         raise HTTPException(status_code=409, detail="Demande deja traitee")
 
     # Debit conditionnel : l invariant est verifie au moment de l ecriture.
+    valeurs_debit = {"solde_actuel": banque_modele.solde_actuel - nb_jours}
+    if banque_modele is BanqueVacances:
+        valeurs_debit["version"] = banque_modele.version + 1
     debit = (
         update(banque_modele)
         .where(banque_modele.id_employe == demande.id_employe)
         .where(banque_modele.solde_actuel >= nb_jours)
-        .values(solde_actuel=banque_modele.solde_actuel - nb_jours)
+        .values(**valeurs_debit)
     )
     if db.execute(debit).rowcount != 1:
         raise HTTPException(
