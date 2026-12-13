@@ -1,13 +1,14 @@
 import os
 import secrets
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text, update
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.status import HTTP_303_SEE_OTHER
@@ -320,6 +321,114 @@ def refuser_conge(
         raise HTTPException(status_code=409, detail="Demande deja traitee")
     db.commit()
     return RedirectResponse(url="/gestion/conges", status_code=303)
+
+
+@app.get("/gestion/conges/banques")
+def gestion_banques(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom != "admin":
+        raise HTTPException(status_code=403, detail="Acces refuse : admin requis")
+    if "csrf_token" not in request.session:
+        request.session["csrf_token"] = secrets.token_hex(32)
+    employes = db.query(Employe).order_by(Employe.nom, Employe.prenom).all()
+    banques = {b.id_employe: b for b in db.query(BanqueVacances).all()}
+    return templates.TemplateResponse(
+        request,
+        "gestion_banques.html",
+        {"employes": employes, "banques": banques, "annee": date.today().year},
+    )
+
+
+@app.post("/gestion/conges/banques/attribuer")
+def attribuer_banque(
+    request: Request,
+    id_employe: int = Form(...),
+    annee: int = Form(...),
+    jours_alloues: Decimal = Form(...),
+    jours_reportes: Decimal = Form(...),
+    motif_report: str = Form(""),
+    version: int = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom != "admin":
+        raise HTTPException(status_code=403, detail="Acces refuse : admin requis")
+    if jours_alloues <= 0 or jours_reportes < 0:
+        raise HTTPException(status_code=400, detail="Jours invalides")
+    motif = motif_report.strip() or None
+    if jours_reportes > 0 and not motif:
+        raise HTTPException(status_code=400, detail="Motif obligatoire pour un report")
+    employe = db.get(Employe, id_employe)
+    if employe is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    try:
+        renouvellement = date(annee, 5, 1)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="annee invalide")
+
+    solde = jours_alloues + jours_reportes
+    banque = db.query(BanqueVacances).filter_by(id_employe=id_employe).first()
+    if banque is None:
+        try:
+            db.add(
+                BanqueVacances(
+                    id_employe=id_employe,
+                    solde_actuel=solde,
+                    jours_alloues=jours_alloues,
+                    jours_reportes=jours_reportes,
+                    motif_report=motif,
+                    version=0,
+                    annee=annee,
+                    renouvellement=renouvellement,
+                )
+            )
+            db.flush()
+        except IntegrityError:
+            raise HTTPException(status_code=409, detail="Attribution concurrente")
+    else:
+        attribution = (
+            update(BanqueVacances)
+            .where(BanqueVacances.id_employe == id_employe)
+            .where(BanqueVacances.version == version)
+            .where(
+                BanqueVacances.annee.is_(None) | (BanqueVacances.annee < annee)
+            )
+            .values(
+                solde_actuel=solde,
+                jours_alloues=jours_alloues,
+                jours_reportes=jours_reportes,
+                motif_report=motif,
+                annee=annee,
+                renouvellement=renouvellement,
+                version=BanqueVacances.version + 1,
+            )
+        )
+        if db.execute(attribution).rowcount != 1:
+            courante = db.execute(
+                text(
+                    "SELECT annee FROM banques_vacances WHERE id_employe = :employe"
+                ),
+                {"employe": id_employe},
+            ).one_or_none()
+            annee_ok = courante is not None and courante.annee is not None
+            if annee_ok and courante.annee >= annee:
+                raise HTTPException(
+                    status_code=409, detail="Attribution deja faite ou annee anterieure"
+                )
+            raise HTTPException(
+                status_code=409, detail="Attribution modifiee entre-temps"
+            )
+    db.commit()
+    return RedirectResponse(url="/gestion/conges/banques", status_code=303)
 
 
 @app.get("/gestion/horaires/creer")
