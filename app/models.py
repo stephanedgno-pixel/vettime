@@ -196,6 +196,9 @@ class BanqueMaladie(Base):
         ForeignKey("employes.id_employe"), nullable=False, unique=True
     )
     solde_actuel: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    jours_alloues: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    cash_out_du: Mapped[float] = mapped_column(Numeric(6, 2), default=0)
+    version: Mapped[int] = mapped_column(Integer, default=0)
     renouvellement: Mapped[Date | None] = mapped_column(Date)
     annee: Mapped[int | None] = mapped_column(Integer)
     employe: Mapped["Employe"] = relationship(back_populates="banque_maladie")
