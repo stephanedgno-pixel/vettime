@@ -316,7 +316,7 @@ def approuver_conge(
 
     # Debit conditionnel : l invariant est verifie au moment de l ecriture.
     valeurs_debit = {"solde_actuel": banque_modele.solde_actuel - nb_jours}
-    if banque_modele is BanqueVacances:
+    if banque_modele in (BanqueVacances, BanqueMaladie):
         valeurs_debit["version"] = banque_modele.version + 1
     debit = (
         update(banque_modele)
@@ -375,10 +375,16 @@ def gestion_banques(
         request.session["csrf_token"] = secrets.token_hex(32)
     employes = db.query(Employe).order_by(Employe.nom, Employe.prenom).all()
     banques = {b.id_employe: b for b in db.query(BanqueVacances).all()}
+    banques_maladie = {b.id_employe: b for b in db.query(BanqueMaladie).all()}
     return templates.TemplateResponse(
         request,
         "gestion_banques.html",
-        {"employes": employes, "banques": banques, "annee": date.today().year},
+        {
+            "employes": employes,
+            "banques": banques,
+            "banques_maladie": banques_maladie,
+            "annee": date.today().year,
+        },
     )
 
 
@@ -456,6 +462,86 @@ def attribuer_banque(
                 text(
                     "SELECT annee FROM banques_vacances WHERE id_employe = :employe"
                 ),
+                {"employe": id_employe},
+            ).one_or_none()
+            annee_ok = courante is not None and courante.annee is not None
+            if annee_ok and courante.annee >= annee:
+                raise HTTPException(
+                    status_code=409, detail="Attribution deja faite ou annee anterieure"
+                )
+            raise HTTPException(
+                status_code=409, detail="Attribution modifiee entre-temps"
+            )
+    db.commit()
+    return RedirectResponse(url="/gestion/conges/banques", status_code=303)
+
+
+@app.post("/gestion/conges/banques/maladie/attribuer")
+def attribuer_banque_maladie(
+    request: Request,
+    id_employe: int = Form(...),
+    annee: int = Form(...),
+    jours_alloues: Decimal = Form(...),
+    version: int = Form(...),
+    csrf_token: str = Form(...),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or user.role.nom != "admin":
+        raise HTTPException(status_code=403, detail="Acces refuse : admin requis")
+    if jours_alloues <= 0:
+        raise HTTPException(status_code=400, detail="Jours invalides")
+    if db.get(Employe, id_employe) is None:
+        raise HTTPException(status_code=404, detail="Employe introuvable")
+    try:
+        renouvellement = date(annee, 1, 1)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="annee invalide")
+
+    banque = (
+        db.query(BanqueMaladie).filter_by(id_employe=id_employe).first()
+    )
+    if banque is None:
+        try:
+            db.add(
+                BanqueMaladie(
+                    id_employe=id_employe,
+                    solde_actuel=jours_alloues,
+                    jours_alloues=jours_alloues,
+                    cash_out_du=0,
+                    version=0,
+                    annee=annee,
+                    renouvellement=renouvellement,
+                )
+            )
+            db.flush()
+        except IntegrityError:
+            raise HTTPException(status_code=409, detail="Attribution concurrente")
+    else:
+        cash_out = banque.solde_actuel if banque.solde_actuel > 0 else 0
+        attribution = (
+            update(BanqueMaladie)
+            .where(BanqueMaladie.id_employe == id_employe)
+            .where(BanqueMaladie.version == version)
+            .where(
+                BanqueMaladie.annee.is_(None) | (BanqueMaladie.annee < annee)
+            )
+            .values(
+                solde_actuel=jours_alloues,
+                jours_alloues=jours_alloues,
+                cash_out_du=cash_out,
+                annee=annee,
+                renouvellement=renouvellement,
+                version=BanqueMaladie.version + 1,
+            )
+        )
+        if db.execute(attribution).rowcount != 1:
+            courante = db.execute(
+                text("SELECT annee FROM banques_maladie WHERE id_employe = :employe"),
                 {"employe": id_employe},
             ).one_or_none()
             annee_ok = courante is not None and courante.annee is not None

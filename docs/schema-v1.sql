@@ -159,16 +159,23 @@ CREATE TABLE banques_vacances (
 -- Backfill lors de l'ajout des colonnes : jours_alloues = solde_actuel,
 -- jours_reportes = 0 (aucune attribution precedente n'etait tracée).
 
--- ---------- Banques de maladie (issue #11) [PROPOSÉ] ----------
+-- ---------- Banques de maladie (issue #11) [ATTRIBUTION A VENIR] ----------
 CREATE TABLE banques_maladie (
     id_banque     SERIAL PRIMARY KEY,
     id_employe    INT NOT NULL REFERENCES employes(id_employe) UNIQUE,
     solde_actuel  DECIMAL(6,2) NOT NULL DEFAULT 0,
+    jours_alloues DECIMAL(6,2) NOT NULL DEFAULT 0,  -- attribution annuelle
+    cash_out_du   DECIMAL(6,2) NOT NULL DEFAULT 0,  -- solde inutilise a payer
+    version       INT NOT NULL DEFAULT 0,  -- verrou optimiste
     renouvellement DATE,  -- ~1er janvier
     annee         INT
 );
 -- [VALIDÉ CLIENTE] Renouvellement (~1er janvier) : solde PAYÉ si inutilisé
--- (cash-out), sinon perdu.
+-- (cash-out), sinon perdu. Une seule attribution par employe et par annee ;
+-- progression stricte. cash_out_du = solde inutilise avant renouvellement.
+-- Backfill technique : jours_alloues = solde_actuel si positif sinon 0,
+-- cash_out_du = 0, version = 0. Ne represente pas une allocation historique
+-- reelle (non tracée avant l'issue #11).
 
 -- ============================================================
 -- RELATIONS (résumé)
