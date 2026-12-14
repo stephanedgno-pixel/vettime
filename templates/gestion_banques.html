@@ -34,4 +34,36 @@
   {% endfor %}
   </tbody>
 </table>
+
+<h1>Banques de maladie</h1>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Employé</th><th>Solde</th><th>Alloués</th><th>Cash-out dû</th><th>Année</th><th>Version</th><th>Attribution</th></tr>
+  </thead>
+  <tbody>
+  {% for e in employes %}
+    {% set m = banques_maladie.get(e.id_employe) %}
+    <tr>
+      <td>{{ e.prenom }} {{ e.nom }}</td>
+      <td>{{ m.solde_actuel if m else 0 }}</td>
+      <td>{{ m.jours_alloues if m else 0 }}</td>
+      <td>{{ m.cash_out_du if m else 0 }}</td>
+      <td>{{ m.annee if m else "" }}</td>
+      <td>{{ m.version if m else 0 }}</td>
+      <td>
+        <form method="post" action="/gestion/conges/banques/maladie/attribuer">
+          <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+          <input type="hidden" name="id_employe" value="{{ e.id_employe }}">
+          <input type="hidden" name="version" value="{{ m.version if m else 0 }}">
+          <label>Année <input type="number" name="annee" value="{{ annee }}" required></label>
+          <label>Jours alloués <input type="number" step="0.25" name="jours_alloues" required></label>
+          <button type="submit">Attribuer</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">Aucun employé.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endblock %}
