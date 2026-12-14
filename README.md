@@ -224,7 +224,7 @@ itération ultérieure si le temps le permet :
 
 ## Modèle de données
 
-- **11 tables** SQLAlchemy 2.0 (ORM) couvrant utilisateurs, rôles, présences, horaires, congés, etc.
+- **13 tables** SQLAlchemy 2.0 (ORM) couvrant utilisateurs, rôles, présences, horaires, congés, etc.
 - Schéma relationnel validé (clés étrangères, contraintes d'intégrité référentielle).
 - Connexion DB gracieuse : `/health/db` renvoie `503` (au lieu de crasher) si PostgreSQL est injoignable.
 
@@ -248,6 +248,13 @@ lors de la revue mais ne sont pas encore implementes :
   uniquement un solde (`solde_actuel` dans `banques_vacances` / `banques_maladie`),
   sans journal des mouvements. Une conception type *ledger* est pressentie mais
   n est pas encore documentee ni mise en oeuvre. *A venir.*
+- **Suivi des migrations SQL** : les fichiers `migrations/NNN_*.sql` sont appliques
+  manuellement, sans journal (table `schema_migrations` / `alembic_version`) des
+  versions deja appliquees. La presence d une migration est verifiee par le schema
+  (colonnes presentes), pas par un ledger. Risque concret : une re-execution de la
+  migration 002 pourrait reinitialiser `jours_alloues` pour une banque avec solde
+  positif et `jours_alloues = 0`. Piste : Alembic ou un registre simple, hors
+  issue #11. *A venir.*
 - **Renouvellement des banques de vacances (issue #10, regle validee 2026-12-11)**
   : attribution annuelle **manuelle** par l administrateur (~1er mai), report
   seulement exceptionnel et motive (voir ADR-003). La logique d attribution
