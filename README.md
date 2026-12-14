@@ -1,6 +1,19 @@
 # VetTime
 
+![CI](https://github.com/stephanedgno-pixel/vettime/actions/workflows/ci.yml/badge.svg)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+![PostgreSQL 15](https://img.shields.io/badge/postgresql-15-336791)
+
 Plateforme web de gestion des présences, des horaires et des congés pour cliniques vétérinaires.
+
+## État du projet
+
+| Jalon | Statut | Preuve |
+|---|---|---|
+| J1 — Fondations | ✅ | [Remise J1](docs/remise-jalon1.md) |
+| J2 — Architecture et données | ✅ | [Remise J2](docs/remise-jalon2.md) |
+| J3 — Développement | 🟡 | [Plan J3](docs/jalon3-plan.md) · [Board Projects](https://github.com/users/stephanedgno-pixel/projects/4) — 17 issues fermées, 17 PR fusionnées |
+| J4 — Livraison | ⬜ | À venir |
 
 ## Vision client
 
@@ -29,10 +42,10 @@ VetTime est une **application web transactionnelle** qui centralise la gestion d
 
 - L'employé **pointe son entrée et sa sortie** en quelques clics, depuis n'importe quel poste.
 - Le gérant **gère les horaires, corrige les poinçons et approuve les congés** dans la même interface.
-- La clinique obtient des **rapports d'heures, de présence, de retards et de heures supplémentaires** automatiques et exportables.
-- Les cliniques à **plusieurs établissements** gardent tout dans un seul système.
+- La clinique obtient des **rapports d'heures, de présence, de retards et d'heures supplémentaires** calculés automatiquement (export prévu plus tard).
+- Une extension **multi-clinique** est prévue hors MVP : plusieurs établissements dans un seul système.
 
-Le tout est **accessible en ligne, sans installation**, et les correcteurs du cours y accèdent directement.
+L'application fonctionne en local via Docker Compose. Une exposition publique (Cloudflare Tunnel) est **prévue au Jalon 4** et n'est pas encore installée.
 
 ### Pourquoi maintenant
 
@@ -60,12 +73,12 @@ de congé.
 ## Fonctionnalités MVP
 
 ### Authentification
-- Création de compte _(comptes créés via seed/admin ; pas d'auto-inscription en MVP)_
+- Création de compte _(comptes créés par script de seed ; pas d'auto-inscription ni d'écran admin dédié en MVP)_
 - Connexion / Déconnexion
 - Gestion des rôles
 
 ### Employés
-- Consultation de leur profil
+- Consultation de leur solde de vacances
 - Consultation de leur horaire
 - Consultation de leur historique d'heures
 
@@ -74,7 +87,7 @@ de congé.
 - Historique des poinçons
 - Calcul automatique des heures travaillées
 
-### Gestion des congés _(schéma `demandes_conge` en place ; UI/routes prévues M4)_
+### Gestion des congés _(routes et templates livrés : demande, solde, gestion/approbation)_
 - Soumission d'une demande
 - Approbation ou refus par un gestionnaire
 
@@ -82,7 +95,7 @@ de congé.
 - Plusieurs cliniques
 - Employés associés à une clinique
 
-### Rapports _(calcul du total cumulé ✅ ; rapports détaillés prévus M5)_
+### Rapports _(rapport de présence et discordances livrés : /gestion/rapports)_
 - Heures travaillées
 - Présences
 - Retards
@@ -92,66 +105,67 @@ de congé.
 
 - **Employé** : pointer ses heures, voir son horaire, demander un congé
 - **Gestionnaire** : gérer les horaires, corriger les poinçons, approuver les congés, consulter les rapports
-- **Administrateur** : gérer les cliniques, gérer les utilisateurs, gérer les permissions
+- **Administrateur** : accéder à la gestion des banques de congés et aux outils du gérant
 
-> _Rôles modélisés dans le schéma (table `roles`) ; l'enforcement (RBAC) des permissions est prévu (M4+), pas encore actif dans les routes._
+> _Rôles modélisés (table `roles`) et appliqués dans les routes : les pages /gestion/* vérifient `gerant` ou `admin`._
 
 ## Technologies retenues
 
 | Couche | Technologie |
 |--------|-------------|
-| Frontend | Jinja2 + HTMX + Bootstrap |
+| Frontend | Jinja2 + formulaires HTML + CSS local |
 | Backend | FastAPI |
 | Base de données | PostgreSQL |
 | Authentification | Sessions sécurisées en cookie httpOnly + bcrypt + protection CSRF |
 | Tests | pytest + ruff (lint) |
 | Intégration continue | GitHub Actions (pytest + lint + build Docker) |
 | Conteneurisation | Docker Compose |
-| Observabilité | Prometheus + Grafana _(M6, module 5, à venir)_ |
+| Observabilité | Prévu J4 : Prometheus + Grafana — non implémenté |
 
 ### Authentification (détail)
 - Mots de passe hachés avec bcrypt (jamais en clair)
 - Sessions en cookie `httpOnly` + `Secure` + `SameSite`
-- Tokens CSRF sur tous les formulaires HTMX (POST)
+- Tokens CSRF sur tous les formulaires POST
 - JWT Bearer rejeté (voir ADR-004) — les sessions httpOnly suffisent pour du server-rendered
 
 ## Assurance qualité
 
-- **Tests automatisés pytest dès le MVP** : auth ✅, calcul d'heures ✅, permissions par rôle (prévues)
+- **Tests automatisés pytest dès le MVP** : auth ✅, calcul d'heures ✅, permissions par rôle ✅
 - **CI GitHub Actions** : pytest exécuté à chaque push — lint (ruff) + build Docker exécutés à chaque push
 - **Pas de mot de passe en clair** : bcrypt obligatoire
 - **Sessions httpOnly + CSRF** : protection contre le vol de session et le CSRF
 
 ## Déploiement
 
-Infrastructure prévue (jalon M6, module 5) :
+Infrastructure prévue (Jalon 4, module 5) :
 - ThinkCentre dédié (Docker Compose)
-- Cloudflare Tunnel _(prévu M6 : URL publique à venir)_
+- Cloudflare Tunnel _(à installer en J4 : URL publique à venir)_
 
-L'application sera déployée (M6, module 5) puis accessible publiquement aux correcteurs.
+L'application sera exposée publiquement aux correcteurs en Jalon 4.
 
 ## Architecture
 
 ```
 Utilisateur (navigateur)
-      │  HTTP (Jinja2 / HTMX)
+      │  HTTP (Jinja2 / formulaires HTML)
       ▼
 FastAPI (app web + API)
       │  SQL (psycopg2)
       ▼
 PostgreSQL (données transactionnelles)
-      │  expose /metrics
+      │  (J4) exposera /metrics
       ▼
-Prometheus (scrape les métriques de FastAPI)
+Prometheus (à ajouter en J4)
       │  requêtes PromQL
       ▼
-Grafana (dashboards d'observabilité)
+Grafana (à ajouter en J4)
 ```
 
-Note : Prometheus récupère les métriques exposées par FastAPI (pas directement
-PostgreSQL). Grafana lit dans Prometheus pour afficher les tableaux de bord.
+Note (prévu J4, non implémenté) : Prometheus récupérera les métriques exposées par
+FastAPI (pas directement PostgreSQL). Grafana lira dans Prometheus pour afficher
+les tableaux de bord.
 
-## Métriques d'observabilité (Grafana / Prometheus)
+## Métriques d'observabilité (prévu J4 — non implémenté)
 
 - Nombre de connexions
 - Nombre de punchs
@@ -169,8 +183,8 @@ Le projet couvre directement :
 - Authentification et gestion des rôles
 - Tests automatisés (pytest)
 - Intégration continue (GitHub Actions)
-- Déploiement web (Docker Compose + Cloudflare Tunnel)
-- Observabilité (Grafana / Prometheus)
+- Déploiement web (Docker Compose ; Cloudflare Tunnel prévu J4)
+- Observabilité (Grafana / Prometheus) — prévu J4, non implémenté
 - Méthodologie Agile
 
 ## Pourquoi ce projet ?
@@ -183,10 +197,11 @@ Le projet couvre directement :
 
 ## Décision technique
 
-**FastAPI + Jinja2 + HTMX + PostgreSQL + Docker Compose + Grafana**
+**FastAPI + Jinja2 + PostgreSQL + Docker Compose**
 
-Ce choix maximise le temps consacré à l'architecture, aux tests, au déploiement et à
-l'observabilité — les objectifs principaux du cours — plutôt qu'à la complexité d'un SPA React.
+Ce choix maximise le temps consacré à l'architecture, aux tests et au déploiement —
+les objectifs principaux du cours — plutôt qu'à la complexité d'un SPA React.
+L'observabilité Prometheus/Grafana est prévue au J4 ; elle n'est pas implémentée dans ce jalon.
 
 ## Fonctionnalités futures (hors MVP)
 
@@ -200,14 +215,14 @@ itération ultérieure si le temps le permet :
 - **Géolocalisation optionnelle** lors du punch (horodatage de lieu)
 - **Application mobile responsive** (PWA ou native)
 
-## Ordonnancement (milestones)
+## Etapes historiques du projet (M1-M6)
 
 - **M1** : Git + structure de dépôt + CI GitHub Actions + documentation
 - **M2** : Modèle SQL (PostgreSQL) + connexion DB
 - **M3** : Authentification + gestion des rôles
 - **M4** : CRUD présences / horaires / congés
 - **M5** : Rapports + gestion multi-clinique
-- **M6** : Déploiement public + observabilité Grafana (module 5)
+- **M6 / J4** : Déploiement public + observabilité Grafana (module 5) — prévu
 
 ---
 
@@ -230,7 +245,7 @@ itération ultérieure si le temps le permet :
 
 ## Confidentialité et Loi 25 (minimisation des données)
 
-Conformément à la *Loi 25*, le modèle de données applique le principe de **minimisation** : seules les données strictement nécessaires au fonctionnement (présences, horaires, rôles, cliniques) sont collectées ; aucune donnée personnelle sensible superflue.
+Conformément à la *Loi 25*, le modèle de données applique le principe de **minimisation** : seules les données strictement nécessaires au fonctionnement (présences, horaires, rôles, congés) sont collectées ; aucune donnée personnelle sensible superflue.
 
 - Mots de passe hachés avec **bcrypt**, jamais en clair.
 - Aucun mot de passe, clé ou secret n'est exposé dans la documentation ni le dépôt (`.env` gitignoré).
@@ -255,14 +270,15 @@ lors de la revue mais ne sont pas encore implementes :
   migration 002 pourrait reinitialiser `jours_alloues` pour une banque avec solde
   positif et `jours_alloues = 0`. Piste : Alembic ou un registre simple, hors
   issue #11. *A venir.*
-- **Renouvellement des banques de vacances (issue #10, regle validee 2026-12-11)**
-  : attribution annuelle **manuelle** par l administrateur (~1er mai), report
-  seulement exceptionnel et motive (voir ADR-003). La logique d attribution
-  n est pas encore implementee. *A venir.*
-- **Report des ecarts entre horaire planifie et temps reel** : les ecarts ne sont
-  pas encore calcules ni reportes. *A venir.*
+- **Renouvellement des banques de vacances (issue #10, livree)** : attribution
+  annuelle **manuelle** par l administrateur (~1er mai), report exceptionnel
+  motive, protection par version et consultation du solde par l employe.
+  Restent a faire : l historique des mouvements et le report automatise en paie.
+- **Report des ecarts vers la paie** : les ecarts sont calcules et presentes dans
+  le rapport, avec approbation admin (issue #9 M1). Le report automatise vers la
+  paie reste a faire. *A venir.*
 
-- **Tests automatises du flux de conges (Issue #5 / M1-M4)**
-- **Tests automatises du flux d'horaires (Issue #6 / M1-M3)** : le flux creation -> modification -> consultation des horaires est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.* : le flux complet employe -> approbation -> deduction de banque est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.*
-- **Tests automatises du flux de correction de poincons (Issue #7 / M1)** : le flux consultation -> correction (type_poincon + horodatage) est fonctionnel et valide en environnement d'execution, mais non couvert par des tests automatises (validation manuelle via scenario E2E). Un test automatise sera ajoute ulterieurement afin de proteger contre les regressions. *A venir.*
-- **Tests automatises du rapport de presence (Issue #8 / M1)** : le rapport (heures travaillees / prevues / retards / ecart / heures sup > 40 h) est fonctionnel et valide en environnement d'execution (scenario E2E + verification directe du calcul generer_rapport), mais non couvert par des tests automatises. Un test automatise sera ajoute ulterieurement. *A venir.*
+- **Tests automatises du flux de conges (Issue #5)** : couverts par `tests/test_conges.py`, `tests/test_conges_solde.py` et les tests de banques. *Fait.*
+- **Tests automatises du flux d'horaires (Issue #6)** : creation -> modification -> consultation valide manuellement via E2E ; test automatise a ajouter. *A venir.*
+- **Tests automatises du flux de correction de poincons (Issue #7)** : valide manuellement ; test automatise a ajouter. *A venir.*
+- **Tests automatises du rapport de presence (Issue #8)** : calcul verifie directement et via E2E ; test unitaire a ajouter. *A venir.*
