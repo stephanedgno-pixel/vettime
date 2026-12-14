@@ -1,5 +1,5 @@
 # app/models.py
-# Modèles ORM (SQLAlchemy 2.0) — 11 tables du schéma v1.1 (validé cliente 2026-11-03)
+# Modèles ORM (SQLAlchemy 2.0) — 13 tables du schéma v1.1 (validé cliente 2026-11-03)
 # LOI 25 (dès la conception) : minimisation — on mappe UNIQUEMENT les champs
 # nécessaires à la paie (aucun surplus). Rétention 7 ans gérée à l'export comptable.
 from datetime import date, timedelta
