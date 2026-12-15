@@ -1,26 +1,34 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Rapport de presence</h1>
-<form method="get" action="/gestion/rapports">
-  <label>De <input type="date" name="debut" value="{{ debut or '' }}"></label>
-  <label>a <input type="date" name="fin" value="{{ fin or '' }}"></label>
-  <label>Employe
-    <select name="employe_id">
-      <option value="">Tous</option>
-      {% for e in employes %}
-      <option value="{{ e.id_employe }}" {% if employe_id and e.id_employe == employe_id %}selected{% endif %}>{{ e.nom }} {{ e.prenom }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <button type="submit">Generer</button>
-</form>
+<h1>Rapport de présence</h1>
+<p class="sub">Générez un rapport par période et par employé.</p>
+<div class="card">
+  <form method="get" action="/gestion/rapports" class="form-grid">
+    <label>De
+      <input type="date" name="debut" value="{{ debut or '' }}">
+    </label>
+    <label>À
+      <input type="date" name="fin" value="{{ fin or '' }}">
+    </label>
+    <label>Employé
+      <select name="employe_id">
+        <option value="">Tous</option>
+        {% for e in employes %}
+        <option value="{{ e.id_employe }}" {% if employe_id and e.id_employe == employe_id %}selected{% endif %}>{{ e.nom }} {{ e.prenom }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div><button type="submit" class="btn-primary">Générer</button></div>
+  </form>
+</div>
 
 {% if rapport is not none %}
 {% for r in rapport %}
+<div class="card" style="margin-top:16px">
   <h2>{{ r.employe.nom }} {{ r.employe.prenom }}</h2>
-  <table border="1">
+  <table>
     <thead>
-      <tr><th>Semaine</th><th>Travaillees</th><th>Prevues</th><th>Retard</th><th>Ecart</th><th>H.S. (&gt;40h)</th></tr>
+      <tr><th>Semaine</th><th>Travaillées</th><th>Prévues</th><th>Retard</th><th>Écart</th><th>H.S. (&gt;40h)</th></tr>
     </thead>
     <tbody>
     {% for l in r.lignes %}
@@ -42,12 +50,12 @@
         </td>
         <td colspan="2">
           {% if j.statut != 'approuve' %}
-          <form method="post" action="/gestion/rapports/approbations">
+          <form method="post" action="/gestion/rapports/approbations" style="margin:0">
             <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
             <input type="hidden" name="id_employe" value="{{ r.employe.id_employe }}">
             <input type="hidden" name="date_jour" value="{{ j.date_jour }}">
             <input type="hidden" name="empreinte" value="{{ j.empreinte }}">
-            <button type="submit">Approuver</button>
+            <button type="submit" class="btn-primary">Approuver</button>
           </form>
           {% else %}
           <em>d&eacute;j&agrave; approuv&eacute;</em>
@@ -55,12 +63,13 @@
         </td>
       </tr>
       {% endfor %}
-      {% endfor %}
+    {% endfor %}
     </tbody>
     <tfoot>
       <tr><th>Total</th><th>{{ (r.total_travaillees.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_prevues.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_retard.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_ecart.total_seconds() / 3600) | round(1) }} h</th><th>{{ (r.total_sup.total_seconds() / 3600) | round(1) }} h</th></tr>
     </tfoot>
   </table>
+</div>
 {% endfor %}
 {% endif %}
 {% endblock %}

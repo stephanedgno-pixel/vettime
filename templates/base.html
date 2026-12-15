@@ -5,28 +5,261 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VetTime</title>
   <style>
-    nav { background: #1f2937; padding: 0.6rem 1rem; }
-    nav a { color: #e5e7eb; text-decoration: none; margin-right: 1.25rem; font-weight: 600; }
-    nav a:hover { text-decoration: underline; }
+    :root {
+      --navy: #12213a;
+      --navy-2: #1b3358;
+      --teal: #0f9f8f;
+      --teal-dark: #0b7d70;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #1a2840;
+      --muted: #64748b;
+      --line: #e3e8f0;
+      --warn: #f59e0b;
+      --shadow: 0 8px 24px rgba(18, 33, 58, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .app-header {
+      background: linear-gradient(120deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: .2px;
+      margin-right: 8px;
+    }
+    .brand span { color: #5ee0c8; }
+    .app-header nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .app-header nav a {
+      color: #dbe6f5;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .app-header nav a:hover,
+    .app-header nav a.on {
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+    }
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .pill {
+      background: rgba(94, 224, 200, .16);
+      color: #7ff0d8;
+      border: 1px solid rgba(94, 224, 200, .35);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+    main {
+      max-width: 1080px;
+      margin: 26px auto;
+      padding: 0 20px;
+    }
+    h1 { font-size: 26px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .big { font-size: 32px; font-weight: 800; color: var(--navy); }
+    .unit { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .row:last-child { border-bottom: 0; }
+    .tag {
+      display: inline-block;
+      background: #e7f7f3;
+      color: var(--teal-dark);
+      border-radius: 99px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tag.warn { background: #fff4de; color: #a16207; }
+    .primary {
+      display: block;
+      width: 100%;
+      background: var(--teal);
+      color: #fff;
+      text-align: center;
+      padding: 14px;
+      border-radius: 11px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .primary:hover { background: var(--teal-dark); }
+    .links a {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .links a:last-child { border-bottom: 0; }
+    .links a:hover { color: var(--teal-dark); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .footer { color: var(--muted); font-size: 12px; text-align: center; margin: 28px 0 8px; }
+    label { display: block; margin: 8px 0; font-weight: 600; }
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      background: #fff;
+    }
+    .card + .card { margin-top: 16px; }
+    .notice {
+      background: #e7f7f3;
+      color: var(--teal-dark);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      font-weight: 600;
+    }
+    .notice.warn { background: #fff4de; color: #a16207; }
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .form-grid { display: grid; gap: 12px; max-width: 520px; }
+    .form-grid label { display: grid; gap: 4px; margin: 0; }
+    .discordance td { background: #fff4de; }
+    .discordance.approuve td { background: #e7f7f3; }
+    .discordance.perime td { background: #fff1f2; }
+    .back {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--teal-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back:hover { text-decoration: underline; }
+    @media (max-width: 700px) {
+      .app-header { gap: 10px; }
+      .app-header nav { order: 3; width: 100%; }
+      .user { margin-left: auto; }
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <a href="/">Accueil</a>
-    <a href="/conges/nouveau">Nouvelle demande</a>
+  <header class="app-header">
+    <div class="brand">Vet<span>Time</span></div>
+    <nav>
+      <a href="/" {% if request.url.path == "/" %}class="on"{% endif %}>Accueil</a>
+      <a href="/conges/nouveau" {% if request.url.path == "/conges/nouveau" %}class="on"{% endif %}>Nouvelle demande</a>
+      {% if request.session.get("user_id") %}
+      <a href="/conges/solde" {% if request.url.path == "/conges/solde" %}class="on"{% endif %}>Mon solde de vacances</a>
+      {% endif %}
+      {% if request.session.get("role") in ("gerant", "admin") %}
+      <a href="/gestion/conges" {% if request.url.path == "/gestion/conges" %}class="on"{% endif %}>Gestion congés</a>
+      <a href="/gestion/horaires" {% if request.url.path == "/gestion/horaires" %}class="on"{% endif %}>Gestion horaires</a>
+      <a href="/gestion/poincons" {% if request.url.path == "/gestion/poincons" %}class="on"{% endif %}>Gestion poinçons</a>
+      <a href="/gestion/rapports" {% if request.url.path == "/gestion/rapports" %}class="on"{% endif %}>Gestion rapports</a>
+      {% if request.session.get("role") == "admin" %}
+      <a href="/gestion/conges/banques" {% if request.url.path == "/gestion/conges/banques" %}class="on"{% endif %}>Banques vacances</a>
+      <a href="/gestion/utilisateurs" {% if request.url.path == "/gestion/utilisateurs" %}class="on"{% endif %}>Gestion utilisateurs</a>
+      {% endif %}
+      {% endif %}
+    </nav>
     {% if request.session.get("user_id") %}
-    <a href="/conges/solde">Mon solde de vacances</a>
+    <div class="user">
+      <span class="pill">{{ request.session.get("role", "employe") }} · user_id={{ request.session.get("user_id") }}</span>
+    </div>
     {% endif %}
-    {% if request.session.get("role") in ("gerant", "admin") %}
-    <a href="/gestion/conges">Gestion congés</a>
-    <a href="/gestion/horaires">Gestion horaires</a>
-    <a href="/gestion/poincons">Gestion poinçons</a>
-    <a href="/gestion/rapports">Gestion rapports</a>
-    {% if request.session.get("role") == "admin" %}
-    <a href="/gestion/conges/banques">Banques vacances</a>
-    {% endif %}
-    {% endif %}
-  </nav>
-  {% block content %}{% endblock %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+    <p class="footer">VetTime — INF1410 · projet de session</p>
+  </main>
 </body>
 </html>
