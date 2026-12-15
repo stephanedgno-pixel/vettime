@@ -1,17 +1,54 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Accueil VetTime</h1>
-<p>Connecté (user_id={{ request.session.get("user_id") }}).</p>
-<form method="post" action="/logout">
-  <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
-  <button type="submit">Se déconnecter</button>
-</form>
+<p class="sub">Connecté (user_id={{ request.session.get("user_id") }}) — vos accès et actions rapides.</p>
 
-<form method="post" action="/pointe">
-  <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
-  <button type="submit">Pointer (entrée/sortie)</button>
-</form>
-<p><a href="/poincons">Voir l'historique des poinçons</a>
-<p><a href="/horaire">Voir mon horaire et heures cumulees</a></p></p>
+<div class="grid">
+  <div class="card">
+    <h2>Pointage</h2>
+    <form method="post" action="/pointe" style="margin:0">
+      <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+      <button type="submit" class="primary">Pointer (entrée / sortie)</button>
+    </form>
+    <div class="links" style="margin-top:12px">
+      <a href="/poincons">Historique des poinçons <span>→</span></a>
+      <a href="/horaire">Horaire et heures cumulées <span>→</span></a>
+    </div>
+  </div>
 
+  <div class="card">
+    <h2>Mes congés</h2>
+    <a class="primary" href="/conges/nouveau">Nouvelle demande de congé</a>
+    <div class="links" style="margin-top:12px">
+      <a href="/conges/solde">Mon solde de vacances <span>→</span></a>
+    </div>
+  </div>
+
+  {% if request.session.get("role") in ("gerant", "admin") %}
+  <div class="card">
+    <h2>Gestion</h2>
+    <div class="links">
+      <a href="/gestion/conges">Gestion des congés <span>→</span></a>
+      <a href="/gestion/horaires">Gestion des horaires <span>→</span></a>
+      <a href="/gestion/poincons">Gestion des poinçons <span>→</span></a>
+      <a href="/gestion/rapports">Gestion des rapports <span>→</span></a>
+      {% if request.session.get("role") == "admin" %}
+      <a href="/gestion/conges/banques">Banques vacances <span>→</span></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Bon à savoir</h2>
+  <p style="color:var(--muted);margin:6px 0 0">
+    Le poinçon enregistre votre entrée et votre sortie. Pour toute correction ou question sur votre solde,
+    contactez le gestionnaire. Les chiffres de solde sont affichés sur la page « Mon solde de vacances ».
+  </p>
+  <form method="post" action="/logout" style="margin:12px 0 0">
+    <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+    <button type="submit" class="btn-secondary">Se déconnecter</button>
+  </form>
+</div>
 {% endblock %}

@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Mon solde de vacances</h1>
+<p class="sub">Consultez votre attribution annuelle.</p>
 {% if message %}
-<p>{{ message }}</p>
+<div class="notice warn">{{ message }}</div>
 {% else %}
-<table border="1" cellpadding="6" cellspacing="0">
-  <tr><th>Jours alloués</th><td>{{ banque.jours_alloues }}</td></tr>
-  <tr><th>Jours reportés</th><td>{{ banque.jours_reportes }}</td></tr>
-  <tr><th>Solde disponible</th><td>{{ banque.solde_actuel }}</td></tr>
-  <tr><th>Année</th><td>{{ banque.annee or "" }}</td></tr>
-  <tr><th>Renouvellement</th><td>{{ banque.renouvellement or "" }}</td></tr>
-  {% if banque.jours_reportes > 0 %}
-  <tr><th>Motif du report</th><td>{{ banque.motif_report or "" }}</td></tr>
-  {% endif %}
-</table>
+<div class="card">
+  <table>
+    <tbody>
+      <tr><th>Jours alloués</th><td>{{ banque.jours_alloues }}</td></tr>
+      <tr><th>Jours reportés</th><td>{{ banque.jours_reportes }}</td></tr>
+      <tr><th>Solde disponible</th><td><span class="tag">{{ banque.solde_actuel }}</span></td></tr>
+      <tr><th>Année</th><td>{{ banque.annee or "" }}</td></tr>
+      <tr><th>Renouvellement</th><td>{{ banque.renouvellement or "" }}</td></tr>
+      {% if banque.jours_reportes > 0 %}
+      <tr><th>Motif du report</th><td>{{ banque.motif_report or "" }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
+<a class="back" href="/">← Retour à l'accueil</a>
 {% endblock %}
