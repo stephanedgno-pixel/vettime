@@ -13,6 +13,7 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 ## Jalon 3 — développement
 
 - [Tableau Projects — Jalon 3](https://github.com/users/stephanedgno-pixel/projects/4)
+- [Blogue J3 — évolution et rigueur](blogue-j3.html)
 - [Plan Jalon 3 — checklist et preuves](jalon3-plan.html)
 - [Candidats de blogue J3 — récits de bugs](blogue-j3-candidats.html)
 - [Vidéos J3 — transcriptions filmées](videos-jalon3.html)

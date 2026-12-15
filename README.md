@@ -229,6 +229,7 @@ itération ultérieure si le temps le permet :
 ## Documentation du projet
 
 - `docs/blogue-technique-1.md` et `docs/blogue-technique-2.md` : blogues techniques (récit du projet, décisions, réconciliation de l'authentification).
+- `docs/blogue-j3.md` : entrée Jalon 3 — évolution, bug raconté et problème Git, avec liens vers les preuves.
 - `docs/transcriptions-ia.md` : transcriptions brutes des sessions de travail avec l'IA (setup PostgreSQL sur le ThinkCentre, affinement du schéma avec la cliente, débogage de la connexion FastAPI ↔ PostgreSQL).
 - `docs/ia-interactions.md` : synthèse des interactions IA, décisions et leçons — notamment le **piège d'encodage `#`** : en clair côté SQL (`ALTER ROLE ... PASSWORD '...#...'`), encodé `%23` côté URL / `.env`.
 - ADRs : décisions architecturales documentées (voir `docs/`).
