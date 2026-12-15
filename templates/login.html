@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Connexion — VetTime</h1>
-<form method="post" action="/login">
-  <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
-  <label>Courriel : <input type="email" name="email" required></label><br>
-  <label>Mot de passe : <input type="password" name="password" required></label><br>
-  <button type="submit">Se connecter</button>
-</form>
+<div class="card" style="max-width:420px">
+  <h1>Connexion</h1>
+  <p class="sub">Accédez à votre espace VetTime.</p>
+  <form method="post" action="/login" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+    <label>Courriel
+      <input type="email" name="email" required>
+    </label>
+    <label>Mot de passe
+      <input type="password" name="password" required>
+    </label>
+    <div><button type="submit" class="btn-primary">Se connecter</button></div>
+  </form>
+</div>
 {% endblock %}

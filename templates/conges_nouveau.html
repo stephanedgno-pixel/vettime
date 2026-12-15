@@ -1,19 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Nouvelle demande de congé</h1>
-<form method="post" action="/conges">
-  <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
-  <label>Type de congé :
-    <select name="type_conge" required>
-      <option value="vacances">Vacances</option>
-      <option value="maladie">Maladie</option>
-    </select>
-  </label><br>
-  <label>Date de début : <input type="date" name="date_debut" required></label><br>
-  <label>Date de fin : <input type="date" name="date_fin" required></label><br>
-  <label>Motif (optionnel) :<br>
-    <textarea name="motif" rows="3" cols="40"></textarea>
-  </label><br>
-  <button type="submit">Soumettre la demande</button>
-</form>
+<p class="sub">Renseignez les informations de votre demande.</p>
+<div class="card">
+  <form method="post" action="/conges" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+    <label>Type de congé
+      <select name="type_conge" required>
+        <option value="vacances">Vacances</option>
+        <option value="maladie">Maladie</option>
+      </select>
+    </label>
+    <label>Date de début
+      <input type="date" name="date_debut" required>
+    </label>
+    <label>Date de fin
+      <input type="date" name="date_fin" required>
+    </label>
+    <label>Motif (optionnel)
+      <textarea name="motif" rows="3"></textarea>
+    </label>
+    <div><button type="submit" class="btn-primary">Soumettre la demande</button></div>
+  </form>
+</div>
+<a class="back" href="/">← Retour à l'accueil</a>
 {% endblock %}

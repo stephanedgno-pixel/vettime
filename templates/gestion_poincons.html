@@ -1,18 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Gestion des poinçons</h1>
-<table>
-  <thead>
-    <tr><th>Nom</th><th>Prénom</th><th></th></tr>
-  </thead>
-  <tbody>
-  {% for e in employes %}
-    <tr>
-      <td>{{ e.nom }}</td>
-      <td>{{ e.prenom }}</td>
-      <td><a href="/gestion/poincons/{{ e.id_employe }}">Voir les poinçons</a></td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<p class="sub">Sélectionnez un employé pour consulter ses poinçons.</p>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Nom</th><th>Prénom</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for e in employes %}
+      <tr>
+        <td>{{ e.nom }}</td>
+        <td>{{ e.prenom }}</td>
+        <td><a href="/gestion/poincons/{{ e.id_employe }}">Voir les poinçons →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}
