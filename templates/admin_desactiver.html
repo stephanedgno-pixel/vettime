@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Désactiver un compte</h1>
+<p class="sub">Confirmation requise avant désactivation.</p>
+
+<div class="card">
+  <h2>Compte visé</h2>
+  <div class="row"><span>Courriel</span><strong>{{ cible.email }}</strong></div>
+  <div class="row"><span>Libellé</span><strong>{{ cible.nom_complet or "" }}</strong></div>
+  <div class="row"><span>Rôle</span><strong>{{ cible.role.nom }}</strong></div>
+  <div class="row"><span>État actuel</span><strong>Actif</strong></div>
+
+  <div class="notice warn" style="margin-top:16px">
+    Le compte ne pourra plus se connecter. Les sessions déjà ouvertes seront refusées à leur prochaine requête.
+    Aucune donnée historique ne sera supprimée.
+  </div>
+
+  <form method="post" action="/gestion/utilisateurs/{{ cible.id_utilisateur }}/desactiver/confirmer" style="margin-top:16px">
+    <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+    <input type="hidden" name="confirmation_token" value="{{ jeton }}">
+    <div class="actions">
+      <button type="submit" class="btn-danger">Confirmer la désactivation</button>
+      <a class="btn-secondary" href="/gestion/utilisateurs" style="text-decoration:none;display:inline-block">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

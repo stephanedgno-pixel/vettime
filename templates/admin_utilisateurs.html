@@ -55,11 +55,16 @@
         <td>{{ u.email }}</td>
         <td>{{ u.nom_complet or "" }}</td>
         <td><span class="tag">{{ u.role.nom }}</span></td>
-        <td>{{ "Oui" if u.actif else "Non" }}</td>
+        <td>
+          {% if u.actif %}<span class="tag">Oui</span>{% else %}<span class="tag warn">Désactivé</span>{% endif %}
+        </td>
         <td>{{ u.employe.poste or "" if u.employe else "" }}</td>
         <td>
           {% if u.employe %}
-          <a href="/gestion/poincons/{{ u.employe.id_employe }}">Poinçons →</a>
+          <a href="/gestion/poincons/{{ u.employe.id_employe }}">Poinçons →</a><br>
+          {% endif %}
+          {% if u.actif and u.id_utilisateur != request.session.get("user_id") %}
+          <a href="/gestion/utilisateurs/{{ u.id_utilisateur }}/desactiver">Désactiver →</a>
           {% endif %}
         </td>
       </tr>

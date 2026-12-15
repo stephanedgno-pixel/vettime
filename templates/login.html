@@ -3,6 +3,9 @@
 <div class="card" style="max-width:420px">
   <h1>Connexion</h1>
   <p class="sub">Accédez à votre espace VetTime.</p>
+  {% if error %}
+  <div class="notice warn">{{ error }}</div>
+  {% endif %}
   <form method="post" action="/login" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
     <label>Courriel

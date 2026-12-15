@@ -43,12 +43,18 @@ load_dotenv()
 app = FastAPI(title="VetTime")
 
 
-def get_current_user(request: Request):
+def get_current_user(
+    request: Request, db: Session = Depends(get_db)
+):
     user_id = request.session.get("user_id")
     if user_id is None:
         raise HTTPException(
             status_code=HTTP_303_SEE_OTHER, headers={"Location": "/login"}
         )
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    if user is None or not user.actif:
+        request.session.clear()
+        raise HTTPException(status_code=403, detail="Compte inactif")
     return user_id
 
 
@@ -1059,4 +1065,78 @@ def creer_utilisateur(
         db.rollback()
         raise HTTPException(status_code=500, detail="Creation impossible")
 
+    return RedirectResponse(url="/gestion/utilisateurs", status_code=303)
+
+
+def _confirmation_desactivation_valide(
+    request: Request, id_utilisateur: int, jeton: str | None
+) -> bool:
+    return (
+        request.session.get("desactivation_id") == id_utilisateur
+        and request.session.get("desactivation_jeton") == jeton
+        and jeton is not None
+    )
+
+
+@app.get("/gestion/utilisateurs/{id_utilisateur}/desactiver")
+def page_desactiver(
+    request: Request,
+    id_utilisateur: int,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    _exiger_admin(user)
+    if id_utilisateur == user_id:
+        raise HTTPException(
+            status_code=400, detail="Impossible de desactiver son propre compte"
+        )
+    cible = db.get(Utilisateur, id_utilisateur)
+    if cible is None:
+        raise HTTPException(status_code=404, detail="Compte introuvable")
+    if not cible.actif:
+        return RedirectResponse(url="/gestion/utilisateurs", status_code=303)
+    jeton = secrets.token_hex(16)
+    request.session["desactivation_id"] = id_utilisateur
+    request.session["desactivation_jeton"] = jeton
+    return templates.TemplateResponse(
+        request,
+        "admin_desactiver.html",
+        {"cible": cible, "jeton": jeton},
+    )
+
+
+@app.post("/gestion/utilisateurs/{id_utilisateur}/desactiver/confirmer")
+def desactiver_utilisateur(
+    request: Request,
+    id_utilisateur: int,
+    csrf_token: str = Form(...),
+    confirmation_token: str | None = Form(None),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    _exiger_admin(user)
+    if id_utilisateur == user_id:
+        raise HTTPException(
+            status_code=400, detail="Impossible de desactiver son propre compte"
+        )
+    cible = db.get(Utilisateur, id_utilisateur)
+    if cible is None:
+        raise HTTPException(status_code=404, detail="Compte introuvable")
+    if not cible.actif:
+        request.session.pop("desactivation_id", None)
+        request.session.pop("desactivation_jeton", None)
+        return RedirectResponse(url="/gestion/utilisateurs", status_code=303)
+    if not _confirmation_desactivation_valide(
+        request, id_utilisateur, confirmation_token
+    ):
+        raise HTTPException(status_code=403, detail="Confirmation invalide")
+    cible.actif = False
+    db.commit()
+    request.session.pop("desactivation_id", None)
+    request.session.pop("desactivation_jeton", None)
     return RedirectResponse(url="/gestion/utilisateurs", status_code=303)
