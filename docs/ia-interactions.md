@@ -31,3 +31,13 @@ L'IA produit ; moi j'évalue, je diagnostique et je corrige. Où elle a déçu
 (analyse visuelle imparfaite, tendance à inventer des détails) : je vérifie
 chaque affirmation et je conserve la trace des corrections (`docs/problemes.md`).
 Aux entretiens, je dois pouvoir expliquer *moi-même* chaque choix.
+
+## À retenir — départ d'un employé (M2 — désactivation douce)
+
+Lors du développement de la gestion des employés, l'IA avait terminé la création des comptes et les tests étaient réussis. Pourtant, en révisant la fonctionnalité, nous avons réalisé qu'il n'était pas possible de désactiver un employé qui quittait la clinique.
+
+Cette situation m'a fait comprendre qu'une fonctionnalité peut réussir tous ses tests sans couvrir l'ensemble des besoins réels. Plutôt que de supprimer les employés, nous avons retenu le principe de la désactivation douce (`actif=False`) pour conserver leur historique de présence et de congés.
+
+J'ai donc demandé à l'IA de préparer un nouveau contrat fonctionnel avant de poursuivre le développement. Ce point a été consigné ici pour ne pas l'oublier : il a été traité comme un incrément M2 distinct, après validation du contrat.
+
+> À reprendre dans `docs/blogue-j3.md` (branche `audit-post-issues`) comme court passage sur la limite des tests et le choix de la désactivation. L'extrait est préparé dans le dossier de travail.
