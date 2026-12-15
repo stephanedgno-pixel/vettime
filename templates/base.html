@@ -247,6 +247,7 @@
       <a href="/gestion/rapports" {% if request.url.path == "/gestion/rapports" %}class="on"{% endif %}>Gestion rapports</a>
       {% if request.session.get("role") == "admin" %}
       <a href="/gestion/conges/banques" {% if request.url.path == "/gestion/conges/banques" %}class="on"{% endif %}>Banques vacances</a>
+      <a href="/gestion/utilisateurs" {% if request.url.path == "/gestion/utilisateurs" %}class="on"{% endif %}>Gestion utilisateurs</a>
       {% endif %}
       {% endif %}
     </nav>

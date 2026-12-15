@@ -1,13 +1,14 @@
 import os
+import re
 import secrets
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import text, update
+from sqlalchemy import func, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -26,6 +27,7 @@ from app.models import (
     Employe,
     Horaire,
     Poincon,
+    Role,
     StatutJournee,
     Utilisateur,
 )
@@ -34,7 +36,7 @@ from app.rapports import (
     empreinte_horaire,
     generer_rapport,
 )
-from app.security import verify_password
+from app.security import hash_password, verify_password
 
 load_dotenv()
 
@@ -948,3 +950,113 @@ def approuver_discordance(
         )
     db.commit()
     return RedirectResponse(url="/gestion/rapports", status_code=303)
+
+
+ROLES_CREABLES = ("employe", "gerant")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _exiger_admin(user: Utilisateur | None) -> None:
+    if user is None or user.role.nom != "admin":
+        raise HTTPException(status_code=403, detail="Acces refuse : admin requis")
+
+
+@app.get("/gestion/utilisateurs")
+def gestion_utilisateurs(
+    request: Request,
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    _exiger_admin(user)
+    utilisateurs = db.query(Utilisateur).order_by(Utilisateur.email).all()
+    return templates.TemplateResponse(
+        request,
+        "admin_utilisateurs.html",
+        {"utilisateurs": utilisateurs, "roles": ROLES_CREABLES},
+    )
+
+
+@app.post("/gestion/utilisateurs/creer")
+def creer_utilisateur(
+    request: Request,
+    csrf_token: str = Form(...),
+    email: str | None = Form(None),
+    mot_de_passe: str | None = Form(None),
+    role: str | None = Form(None),
+    nom: str | None = Form(None),
+    prenom: str | None = Form(None),
+    poste: str = Form(""),
+    heures_contrat_semaine: str | None = Form(None),
+    actif: str | None = Form(None),
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    token = request.session.get("csrf_token")
+    if not token or csrf_token != token:
+        raise HTTPException(status_code=403, detail="Jeton CSRF invalide")
+    user = db.query(Utilisateur).filter(Utilisateur.id_utilisateur == user_id).first()
+    _exiger_admin(user)
+
+    email = (email or "").strip().lower()
+    nom = (nom or "").strip()
+    prenom = (prenom or "").strip()
+    poste = poste.strip() or None
+    role = (role or "").strip()
+
+    if not EMAIL_RE.fullmatch(email):
+        raise HTTPException(status_code=400, detail="Courriel invalide")
+    mot_de_passe = mot_de_passe or ""
+    if len(mot_de_passe) < 12:
+        raise HTTPException(status_code=400, detail="Mot de passe trop court (12 caracteres minimum)")
+    if role not in ROLES_CREABLES:
+        raise HTTPException(status_code=400, detail="Role non autorise")
+    if not nom or not prenom or len(nom) > 50 or len(prenom) > 50:
+        raise HTTPException(status_code=400, detail="Nom et prenom obligatoires (50 caracteres maximum)")
+    if poste is not None and len(poste) > 50:
+        raise HTTPException(status_code=400, detail="Poste trop long (50 caracteres maximum)")
+
+    heures = None
+    if heures_contrat_semaine and heures_contrat_semaine.strip():
+        try:
+            heures = Decimal(heures_contrat_semaine.strip())
+        except InvalidOperation:
+            raise HTTPException(status_code=400, detail="Heures contractuelles invalides")
+        if heures <= 0 or heures > 80:
+            raise HTTPException(status_code=400, detail="Heures contractuelles hors limites")
+
+    if db.query(Utilisateur).filter(func.lower(Utilisateur.email) == email).first():
+        raise HTTPException(status_code=409, detail="Courriel deja utilise")
+    role_row = db.query(Role).filter(Role.nom == role).first()
+    if role_row is None:
+        raise HTTPException(status_code=400, detail="Role inconnu")
+
+    nom_complet = f"{prenom} {nom}"
+    try:
+        compte = Utilisateur(
+            email=email,
+            mot_de_passe_hash=hash_password(mot_de_passe),
+            id_role=role_row.id_role,
+            nom_complet=nom_complet,
+            actif=actif is not None,
+        )
+        db.add(compte)
+        db.flush()
+        db.add(
+            Employe(
+                utilisateur_id=compte.id_utilisateur,
+                nom=nom,
+                prenom=prenom,
+                poste=poste,
+                heures_contrat_semaine=heures,
+            )
+        )
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Courriel deja utilise")
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Creation impossible")
+
+    return RedirectResponse(url="/gestion/utilisateurs", status_code=303)

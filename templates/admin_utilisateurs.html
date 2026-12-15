@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Gestion des utilisateurs</h1>
+<p class="sub">Création de comptes employé ou gérant. Les comptes administrateur ne sont pas créables ici.</p>
+
+<div class="card">
+  <h2>Nouveau compte</h2>
+  <form method="post" action="/gestion/utilisateurs/creer" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ request.session.get('csrf_token') }}">
+    <label>Courriel
+      <input type="email" name="email" required>
+    </label>
+    <label>Mot de passe (12 caractères minimum)
+      <input type="password" name="mot_de_passe" minlength="12" required>
+    </label>
+    <label>Rôle
+      <select name="role" required>
+        {% for role in roles %}
+        <option value="{{ role }}">{{ role|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Nom
+      <input type="text" name="nom" maxlength="50" required>
+    </label>
+    <label>Prénom
+      <input type="text" name="prenom" maxlength="50" required>
+    </label>
+    <label>Poste (optionnel)
+      <input type="text" name="poste" maxlength="50">
+    </label>
+    <label>Heures contractuelles / semaine (optionnel)
+      <input type="number" name="heures_contrat_semaine" step="0.25" min="0.25" max="80">
+    </label>
+    <label style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" name="actif" value="on" checked style="width:auto">
+      Compte actif
+    </label>
+    <p style="color:var(--muted);margin:0;font-size:13px">
+      Le libellé du compte (<code>nom_complet</code>) est généré côté serveur à partir du prénom et du nom.
+    </p>
+    <div><button type="submit" class="btn-primary">Créer le compte</button></div>
+  </form>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Comptes existants</h2>
+  <table>
+    <thead>
+      <tr><th>Courriel</th><th>Libellé</th><th>Rôle</th><th>Actif</th><th>Fiche employé</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for u in utilisateurs %}
+      <tr>
+        <td>{{ u.email }}</td>
+        <td>{{ u.nom_complet or "" }}</td>
+        <td><span class="tag">{{ u.role.nom }}</span></td>
+        <td>{{ "Oui" if u.actif else "Non" }}</td>
+        <td>{{ u.employe.poste or "" if u.employe else "" }}</td>
+        <td>
+          {% if u.employe %}
+          <a href="/gestion/poincons/{{ u.employe.id_employe }}">Poinçons →</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">Aucun compte.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
