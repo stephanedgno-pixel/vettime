@@ -25,6 +25,7 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 ## Dossier IA et transparence
 
 - [Transcriptions de sessions IA (T1–T4)](transcriptions-ia.html)
+- [Transcriptions publiées (T1, T4 et T5) — section 5 du blogue J3](blogue-j3.html#5-preuves-et-transcriptions)
 - [Interactions IA — synthèse et leçons](ia-interactions.html)
 
 ## Documentation
@@ -38,6 +39,7 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 - [ADR-003 — Banques de congés/maladie](adr/adr-003.html)
 - [ADR-004 — Authentification (sessions httpOnly + bcrypt + CSRF)](adr/adr-004.html)
 - [ADR-005 — Organisation du code](adr/adr-005.html)
+- [ADR-006 — Banques de congés : modèle ledger (proposé)](adr/adr-006.html)
 
 ## Déploiement
 
