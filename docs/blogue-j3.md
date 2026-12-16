@@ -26,6 +26,14 @@ Preuves concrètes :
 - Correction de la concurrence des congés, vérifiée en PostgreSQL à deux sessions (aucun incrément de `version` perdu).
 - [Plan Jalon 3](jalon3-plan.md) et [vidéos J3](videos-jalon3.md).
 
+### Revue de la gestion des employés
+
+Après la création des comptes employés, j'ai relu la fonctionnalité avec Hermes. Les tests étaient verts, mais Hermes a fait une observation que je n'avais pas prévue : rien ne permettait de désactiver un employé qui quittait la clinique. Ce n'était pas un bogue dans ce qui avait été livré ; c'était un besoin que le premier périmètre ne couvrait pas.
+
+J'ai décidé de conserver l'historique de présence et de congés plutôt que de supprimer la fiche. Nous avons préparé un contrat M2 avant de toucher au code : désactivation avec `actif=False`, confirmation, CSRF et interdiction de désactiver son propre compte.
+
+Hermes a aussi soulevé une question pendant cette revue : une session déjà ouverte resterait-elle valable après la désactivation ? J'ai demandé une vérification du contrôle de `actif` à chaque requête protégée, puis retenu la correction minimale. Cela m'a rappelé qu'une fonctionnalité peut réussir ses tests sans couvrir tous les scénarios réels.
+
 ## 2. Un moment difficile : le backfill d'une banque de vacances
 
 ### Symptôme
