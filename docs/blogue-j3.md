@@ -136,9 +136,10 @@ une technologie comme HTMX que lorsqu'un besoin concret le justifie.
 
 ## 5. Preuves et transcriptions
 
-- [Transcriptions T1 à T4](transcriptions-ia.md) — deux gists à publier et à lier ici.
-- [À lier — gist T1 : debug CI / lint / Docker] *(à remplacer par le vrai lien)*
-- [À lier — gist T4 : encodage `#` vs `%23`] *(à remplacer par le vrai lien)*
+- [Transcriptions T1, T4 et T5](transcriptions-ia.md) — trois gists publics anonymisés.
+- [T1 — Débogage de la CI test / lint / Docker](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)
+- [T4 — Encodage du mot de passe `#` vs `%23`](https://gist.github.com/stephanedgno-pixel/7c369a767bdc54d3a8c094855a050756)
+- [T5 — Session admin et cookie périmé](https://gist.github.com/stephanedgno-pixel/79db5ec028ddba6a9794173b444d613c)
 - [Vidéos J3](videos-jalon3.md)
 - [Historique des problèmes](problemes.md), [authentification](problemes-auth.md), [horaires](problemes-horaire.md), [pointage](problemes-pointage.md)
 - [Journal des décisions](jalon3-plan.md)
