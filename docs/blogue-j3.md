@@ -79,9 +79,12 @@ Brouillon factuel complet : [blogue-j3-candidats.md](blogue-j3-candidats.md).
 
 Pendant le développement de VetTime, j'ai rencontré un problème avec Git après avoir
 modifié le fichier `docs/ia-interactions.md` directement sur GitHub, alors qu'une autre
-version existait sur mon ordinateur. Lorsque j'ai voulu synchroniser mon travail, Git
-a détecté un conflit pendant le rebase. Les deux versions du fichier avaient changé
-et Git ne pouvait pas décider automatiquement laquelle conserver.
+version existait sur mon ordinateur. Quand j'ai voulu synchroniser mon travail, Git a
+rejoué mon commit local `856b109` sur le commit GitHub `46f921f`. Les deux versions
+avaient changé le même fichier : `46f921f` remplaçait l'exemple du mot de passe par
+des astérisques et retirait une ligne de transcription dupliquée, tandis que `856b109`
+remplaçait le même exemple par `MonMotDePasse` sans retirer cette ligne dupliquée.
+Git ne pouvait pas décider automatiquement laquelle conserver.
 
 ### Commandes utilisées
 
@@ -90,22 +93,39 @@ git checkout --theirs docs/ia-interactions.md
 ```
 /
 ```
-git rebase --continue
+git add docs/ia-interactions.md
+```
+/
+```
+GIT_EDITOR=true git rebase --continue
 ```
 /
 ```
 git push
 ```
 
-J'ai choisi de garder la version provenant de GitHub, puisque c'était celle que je
-voulais conserver à ce moment-là.
+### Ce que fait réellement `--theirs`
+
+Pendant un rebase, `--ours` désigne la branche sur laquelle on rebase, donc ici le
+commit GitHub `46f921f`. `--theirs` désigne le commit local que Git rejoue, donc ici
+`856b109`. C'est l'inverse du raisonnement qu'on applique pendant un merge.
+
+En utilisant `--theirs`, j'ai donc conservé ma version locale, et non la version
+provenant de GitHub. Sur le moment, je pensais avoir gardé la version de GitHub.
+C'est seulement en relisant l'historique lors de notre audit indépendant du Jalon 3
+que j'ai compris cette subtilité et corrigé mon récit.
 
 ### État après et leçon
 
-Le dépôt a été remis d'aplomb et le push a été accepté. Cette expérience m'a permis
-de mieux comprendre pourquoi Git peut refuser de synchroniser deux versions d'un même
-fichier. Si je recommençais, j'éviterais de modifier le même fichier à deux endroits
-sans synchroniser le dépôt entre les modifications.
+Le commit rebasé `dcdc986` a été créé sur `46f921f`, puis poussé sur `main`. Son
+contenu correspond à `856b109` : `MonMotDePasse` et la ligne dupliquée ont été
+conservés, tandis que les deux corrections de `46f921f` ont été écrasées. Le vrai
+secret n'était plus présent dans aucune des deux versions ; mon erreur était donc
+dans l'explication du conflit, pas dans la protection du document.
+
+Depuis cet épisode, je vérifie le diff après chaque résolution de conflit au lieu de
+me fier seulement au nom de l'option utilisée. J'évite aussi de modifier le même
+fichier à deux endroits sans synchroniser le dépôt entre les modifications.
 
 Journal pertinent : [problemes.md](problemes.md), entrée #5.
 
