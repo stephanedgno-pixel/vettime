@@ -32,7 +32,7 @@ Après la création des comptes employés, j'ai relu la fonctionnalité avec Her
 
 J'ai décidé de conserver l'historique de présence et de congés plutôt que de supprimer la fiche. Nous avons préparé un contrat M2 avant de toucher au code : désactivation avec `actif=False`, confirmation, CSRF et interdiction de désactiver son propre compte.
 
-Hermes a aussi soulevé une question pendant cette revue : une session déjà ouverte resterait-elle valable après la désactivation ? J'ai demandé une vérification du contrôle de `actif` à chaque requête protégée, puis retenu la correction minimale. Cela m'a rappelé qu'une fonctionnalité peut réussir ses tests sans couvrir tous les scénarios réels.
+J'ai aussi soulevé une question pendant cette revue : une session déjà ouverte resterait-elle valable après la désactivation ? J'ai demandé une vérification du contrôle de `actif` à chaque requête protégée, puis retenu la correction minimale. Cela m'a rappelé qu'une fonctionnalité peut réussir ses tests sans couvrir tous les scénarios réels.
 
 ## 2. Un moment difficile : le backfill d'une banque de vacances
 
@@ -156,10 +156,10 @@ une technologie comme HTMX que lorsqu'un besoin concret le justifie.
 
 ## 5. Preuves et transcriptions
 
-- [Transcriptions T1, T4 et T5](transcriptions-ia.md) — trois gists publics anonymisés.
+- [Transcriptions T1, T6 et T7](transcriptions-ia.md) — trois gists publics anonymisés.
 - [T1 — Débogage de la CI test / lint / Docker](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)
-- [T4 — Encodage du mot de passe `#` vs `%23`](https://gist.github.com/stephanedgno-pixel/7c369a767bdc54d3a8c094855a050756)
-- [T5 — Session admin et cookie périmé](https://gist.github.com/stephanedgno-pixel/79db5ec028ddba6a9794173b444d613c)
+- [T6 — Backfill des banques de vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276)
+- [T7 — Désactivation des employés et sessions ouvertes](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880)
 - [Vidéos J3](videos-jalon3.md)
 - [Historique des problèmes](problemes.md), [authentification](problemes-auth.md), [horaires](problemes-horaire.md), [pointage](problemes-pointage.md)
 - [Journal des décisions](jalon3-plan.md)
@@ -169,8 +169,8 @@ une technologie comme HTMX que lorsqu'un besoin concret le justifie.
 Pour montrer que j'ai vérifié le travail de l'IA au lieu de l'accepter aveuglément, je publie trois extraits de session anonymisés. Les mots de passe, courriels de test, adresses IP et chemins locaux ont été retirés ; le `#` et le `%23` sont conservés comme placeholders parce qu'ils sont l'objet de la leçon.
 
 - **[T1 — Débogage de la CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)** : le commit disait « lint+docker », mais GitHub n'affichait qu'un job `test`. Avec l'aide de Hermes, j'ai retracé le problème jusqu'au fichier `ci.yml`. Les vérifications ont montré que le heredoc avait échoué, puis une correction utilisant `printf` a permis de rétablir les trois jobs. Captures : [avant correction](captures/T1_avant_1_job_test.png) · [après correction](captures/T1_apres_3_jobs_verts.png).
-- **[T4 — Encodage du mot de passe](https://gist.github.com/stephanedgno-pixel/7c369a767bdc54d3a8c094855a050756)** : avec l'aide de Hermes, j'ai compris que le test `SessionLocal()` donnait un faux positif — SQLAlchemy ouvrait la connexion paresseusement. Le vrai `/health/db` a révélé l'erreur, puis la vérification a identifié la clé `SQLALCHEMY_DATABASE_URL` et le piège `#` / `%23`.
-- **[T5 — Session admin et cookie périmé](https://gist.github.com/stephanedgno-pixel/79db5ec028ddba6a9794173b444d613c)** : le rôle était passé à `admin` dans PostgreSQL, mais mon navigateur affichait encore le menu employé. Avec l'aide de Hermes, j'ai fait vérifier le rôle en base et tester le chemin de login sans réutiliser le mot de passe ; le code était correct, la session était périmée. Captures : [menu employé](captures/T5_menu_employe.png) · [menu admin](captures/T5_menu_admin.png).
+- **[T6 — Backfill des banques de vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276)** : une banque affichait un solde de -22,50 jours. Avec l'aide de Hermes, j'ai vérifié la migration sur une copie réelle et corrigé le backfill pour que les soldes négatifs ne deviennent pas des allocations négatives. La migration n'a pas été lancée sur la base de développement avant validation.
+- **[T7 — Désactivation des employés et sessions ouvertes](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880)** : en révisant la gestion des employés, j'ai soulevé le problème des sessions déjà ouvertes après désactivation. Hermes a vérifié que `get_current_user` ne contrôlait pas `actif` et la correction minimale a été ajoutée au contrat M2 avant implémentation.
 
 Ces expériences m'ont appris à demander des preuves concrètes dans le dépôt et à vérifier le comportement réel de l'application avant de considérer une correction comme terminée.
 

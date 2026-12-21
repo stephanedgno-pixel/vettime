@@ -15,7 +15,7 @@ Sources : [guide du cours](https://cjauvin.github.io/inf1410-teluq/), `.github/w
 - [x] **Labels `jalon1` à `jalon4`** — présents via l'API GitHub.
 - [x] **ADR** — six ADR dans `docs/adr/`, dont [ADR-006 révisée](adr/adr-006.md) (statut `Proposé`, ledger des banques non implémenté).
 - [x] **Entrée de blogue J3** — [blogue-j3.md](blogue-j3.md) : réussites, bug du backfill, conflit de rebase, si je recommençais, preuves, revue critique M2 (section 6).
-- [x] **Transcriptions publiées** — 3 gists publics anonymisés : [T1 CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b), [T4 mot de passe](https://gist.github.com/stephanedgno-pixel/7c369a767bdc54d3a8c094855a050756), [T5 session](https://gist.github.com/stephanedgno-pixel/79db5ec028ddba6a9794173b444d613c) ; récapitulatif dans [transcriptions-ia.md](transcriptions-ia.md).
+- [x] **Transcriptions publiées** — 3 gists publics anonymisés : [T1 CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b), [T6 backfill vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276), [T7 désactivation employés](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880) ; récapitulatif dans [transcriptions-ia.md](transcriptions-ia.md).
 - [x] **Captures de preuve** — 4 fichiers dans `docs/captures/`, liés depuis la section 6 du blogue.
 - [x] **Vidéos non répertoriées** — 3 URLs dans [videos-jalon3.md](videos-jalon3.md).
 - [x] **Journal des problèmes** — [problemes.md](problemes.md) avec symptôme / cause / solution / leçon.
