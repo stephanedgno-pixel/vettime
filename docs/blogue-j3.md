@@ -1,9 +1,15 @@
 # Blogue J3 — Évolution et rigueur depuis le Jalon 2
 
+*Révisé le 21 décembre 2026.*
+
 Comme je viens du domaine électrique et que la programmation est nouvelle pour moi,
 j'ai parfois eu de la difficulté à suivre le rythme de l'IA. Depuis le Jalon 2,
 j'ai appris à reprendre le contrôle du développement en exigeant de comprendre et
 de valider les décisions avant de laisser l'IA modifier le projet.
+
+Dans ce billet, « Hermes » désigne l'environnement d'agent IA utilisé pendant le
+projet. « Hy3 » et « Hy4 » sont les noms des modèles utilisés dans cet environnement,
+pas des outils indépendants.
 
 ## 1. Ce qui a bien fonctionné depuis le Jalon 2
 
@@ -19,11 +25,11 @@ ne pensais pas nécessairement à prendre au début du projet.
 
 Preuves concrètes :
 
-- Passage de **11 à 13 tables** sans rupture du schéma : [schéma](schema-v1.sql) et [modèles](../app/models.py).
-- **17 issues fermées**, **17 PR fusionnées**, branches nommées et PR avec description.
+- Passage de **11 à 13 tables** sans rupture du schéma : [schéma](schema-v1.sql) et [modèles](https://github.com/stephanedgno-pixel/vettime/blob/33aa2f246156ef7cb2b2ace61fd93d3319926c3d/app/models.py#L209-L219).
+- **17 issues fermées** dans le tableau GitHub Projects et **20 PR fusionnées** depuis la remise du Jalon 2, le 23 novembre 2026 ; ces deux nombres mesurent des objets différents.
 - Board [VetTime — Jalon 3](https://github.com/users/stephanedgno-pixel/projects/4) et milestones `J1` à `J4`.
 - Migrations `001` et `002` précédées d'un `pg_dump` et d'un test de restauration isolé.
-- Correction de la concurrence des congés, vérifiée en PostgreSQL à deux sessions (aucun incrément de `version` perdu).
+- Correction de la concurrence des congés : tests automatisés dans `tests/test_conges.py` (SQLite/TestClient) et validation manuelle PostgreSQL à deux sessions pendant le développement (aucun incrément de `version` perdu). Le script PostgreSQL n'est pas commité et ne fait pas partie de la CI.
 - [Plan Jalon 3](jalon3-plan.md) et [vidéos J3](videos-jalon3.md).
 
 ### Revue de la gestion des employés
@@ -49,8 +55,33 @@ La première version de la migration copiait directement le solde actuel dans la
 nouvelle colonne `jours_alloues`. Le problème, c'est que cette opération aurait
 donné une allocation annuelle négative à cet employé, ce qui n'avait pas de sens.
 Nous avons donc testé la migration sur une copie temporaire des données avant de
-toucher à la vraie base. Le test a confirmé le problème : la clone produisait
+toucher à la vraie base. Le test a confirmé le problème : la copie temporaire produisait
 `min(jours_alloues) = -22,50`.
+
+### Preuves de la découverte
+
+La découverte a été faite par une vérification SQL en lecture seule, pas avec un
+débogueur graphique. La requête suivante a révélé le solde négatif :
+
+```sql
+SELECT min(solde_actuel), max(solde_actuel) FROM banques_vacances;
+```
+
+Elle a retourné **-22,50 / 12,00**. La table contenait **10 lignes**, dont 4 avec
+un solde non nul. Les trois commits de migration ont des rôles distincts :
+
+- `c22f4a8` : ajout des colonnes et première version du backfill avec
+  `jours_alloues = solde_actuel` ;
+- `8ce1d87` : correction de la migration pour la base `SQL_ASCII` ;
+- `d343950` : backfill technique avec `CASE WHEN solde_actuel > 0 ... ELSE 0`,
+  sans modification de `solde_actuel`.
+
+La migration a été validée sur deux schémas temporaires contenant une copie des
+10 lignes : avec l'ancien backfill, `min(jours_alloues)` restait `-22,50` ; avec
+la correction, il passe à `0,00`, tandis que la somme des soldes reste `5,50`.
+Les schémas temporaires ont ensuite été supprimés. Le solde historique négatif
+a été conservé. La transcription T6 garde les messages et les résultats de cette
+vérification.
 
 ### Correction
 
@@ -70,6 +101,14 @@ Après correction, les 10 banques étaient toujours présentes et la somme des s
 Une migration peut sembler simple sur papier, mais il faut tenir compte des données
 déjà enregistrées. J'ai aussi appris qu'il est important de faire une sauvegarde et
 de vérifier les résultats sur une copie avant de modifier une base de données existante.
+
+Au Jalon 2, le professeur avait signalé que les banques de congés ne gardaient ni
+historique ni mouvements. Nous avons étudié le modèle ledger décrit dans l'ADR-006,
+mais nous avons limité le Jalon 3 à l'attribution annuelle manuelle et à la protection
+contre les modifications concurrentes, afin de sécuriser d'abord la règle métier
+validée avec la cliente. L'historique complet des mouvements reste à développer. Le
+ledger demeure une solution documentée pour la suite, pas une approche définitivement
+écartée.
 
 Brouillon factuel complet : [blogue-j3-candidats.md](blogue-j3-candidats.md).
 
