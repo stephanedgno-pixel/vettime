@@ -12,7 +12,7 @@ Plateforme web de gestion des présences, des horaires et des congés pour clini
 |---|---|---|
 | J1 — Fondations | ✅ | [Remise J1](docs/remise-jalon1.md) |
 | J2 — Architecture et données | ✅ | [Remise J2](docs/remise-jalon2.md) |
-| J3 — Développement | 🟡 | [Plan J3](docs/jalon3-plan.md) · [Board Projects](https://github.com/users/stephanedgno-pixel/projects/4) — 17 issues fermées, 17 PR fusionnées |
+| J3 — Développement | 🟡 | [Plan J3](docs/jalon3-plan.md) · [Board Projects](https://github.com/users/stephanedgno-pixel/projects/4) — 17 issues fermées, 20 PR fusionnées |
 | J4 — Livraison | ⬜ | À venir |
 
 ## Vision client
