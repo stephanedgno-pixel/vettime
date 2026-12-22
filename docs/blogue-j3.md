@@ -32,6 +32,8 @@ Preuves concrètes :
 - Correction de la concurrence des congés : tests automatisés dans `tests/test_conges.py` (SQLite/TestClient) et validation manuelle PostgreSQL à deux sessions pendant le développement (aucun incrément de `version` perdu). Le script PostgreSQL n'est pas commité et ne fait pas partie de la CI.
 - [Plan Jalon 3](jalon3-plan.md) et [vidéos J3](videos-jalon3.md).
 
+Une limite de cet historique doit aussi être nommée : plusieurs PR ont été ouvertes et fusionnées rapidement, et les commits ont parfois été regroupés juste avant l'intégration. Pour le J4, je veux ouvrir les PR plus tôt, attendre la CI verte avant de fusionner et faire des commits plus réguliers au fil du travail.
+
 ### Revue de la gestion des employés
 
 Après la création des comptes employés, j'ai relu la fonctionnalité avec Hermes. Les tests étaient verts, mais Hermes a fait une observation que je n'avais pas prévue : rien ne permettait de désactiver un employé qui quittait la clinique. Ce n'était pas un bogue dans ce qui avait été livré ; c'était un besoin que le premier périmètre ne couvrait pas.
@@ -167,6 +169,24 @@ me fier seulement au nom de l'option utilisée. J'évite aussi de modifier le m�
 fichier à deux endroits sans synchroniser le dépôt entre les modifications.
 
 Journal pertinent : [problemes.md](problemes.md), entrée #5.
+
+### Un incident J3 : la PR #31 fusionnée avec la CI rouge
+
+Le J3 a aussi connu un incident Git plus récent que le rebase. La PR #31 a été ouverte le 11 décembre 2026 à 00:15:13 UTC et fusionnée à 00:15:27 UTC. Les checks `lint` et `test` de son commit `af170ed9cfe7e6d5fcb234383077522ac99148c1` étaient en échec ; le merge `72b11f0052d670346c65d86f9c332f7fdb80e370` a donc laissé `main` avec `lint` et `test` en échec.
+
+La PR #32 a été ouverte à 00:30:34 UTC et fusionnée à 00:30:47 UTC. Ses checks `test`, `lint` et `docker` étaient verts, et tous les check-runs de son merge `a7523ebd2c0f43bfe3b5734a3aa8fa435929af8e` l'étaient aussi. Les commandes de vérification utilisées pendant l'audit étaient :
+
+```
+git show --stat 72b11f0
+```
+
+/
+
+```
+git show --stat a7523eb
+```
+
+Ce que j'en retiens : une PR doit attendre la CI verte avant d'être fusionnée, et le statut de `main` doit être revérifié après le merge. C'est une pratique que je veux appliquer dès le J4.
 
 ## 4. Si je recommençais depuis le début
 
