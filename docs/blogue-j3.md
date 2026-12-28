@@ -1,6 +1,6 @@
 # Blogue J3 — Évolution et rigueur depuis le Jalon 2
 
-*Révisé le 21 décembre 2026.*
+*Révisé le 28 décembre 2026.*
 
 Comme je viens du domaine électrique et que la programmation est nouvelle pour moi,
 j'ai parfois eu de la difficulté à suivre le rythme de l'IA. Depuis le Jalon 2,
@@ -14,9 +14,7 @@ pas des outils indépendants.
 ## 1. Ce qui a bien fonctionné depuis le Jalon 2
 
 Depuis le Jalon 2, je trouve que ma façon de travailler s'est beaucoup améliorée.
-J'ai commencé à développer VetTime par petites étapes, en utilisant des branches Git
-et des commits distincts pour chaque fonctionnalité. Cette méthode m'a permis de
-mieux suivre les modifications et de comprendre ce qui était réellement terminé.
+J'ai piloté le développement de VetTime par petites étapes, avec une branche et une PR par fonctionnalité. Hermes écrivait le code et créait les branches et les commits sur le serveur. Mon rôle était de définir le périmètre dans un contrat, d'autoriser chaque étape, d'examiner les résultats des tests, le diff et l'état Git qu'il me présentait, puis de pousser et d'ouvrir les PR. Cette méthode m'a permis de mieux suivre les modifications et de comprendre ce qui était réellement terminé.
 Les validations ont aussi été très utiles. Par exemple, les tests E2E ont permis de
 découvrir des problèmes que les vérifications habituelles n'avaient pas détectés.
 J'ai également appris l'importance de sauvegarder la base PostgreSQL et de tester
@@ -26,29 +24,29 @@ ne pensais pas nécessairement à prendre au début du projet.
 Preuves concrètes :
 
 - Passage de **11 à 13 tables** sans rupture du schéma : [schéma](schema-v1.sql) et [modèles](https://github.com/stephanedgno-pixel/vettime/blob/33aa2f246156ef7cb2b2ace61fd93d3319926c3d/app/models.py#L209-L219).
-- **17 issues fermées** dans le tableau GitHub Projects et **20 PR fusionnées** depuis la remise du Jalon 2, le 23 novembre 2026 ; ces deux nombres mesurent des objets différents.
-- Board [VetTime — Jalon 3](https://github.com/users/stephanedgno-pixel/projects/4) et milestones `J1` à `J4`.
+- **17 issues fermées** dans le tableau GitHub Projects, dont **11 depuis la remise du Jalon 2** (les issues #13 à #18 ont été fermées le jour de cette remise), et **21 PR fusionnées** depuis le 23 novembre 2026 ; ces deux nombres mesurent des objets différents.
+- Board [VetTime](https://github.com/users/stephanedgno-pixel/projects/4) et milestones `J1` à `J4`.
 - Migrations `001` et `002` précédées d'un `pg_dump` et d'un test de restauration isolé.
 - Correction de la concurrence des congés : tests automatisés dans `tests/test_conges.py` (SQLite/TestClient) et validation manuelle PostgreSQL à deux sessions pendant le développement (aucun incrément de `version` perdu). Le script PostgreSQL n'est pas commité et ne fait pas partie de la CI.
 - [Plan Jalon 3](jalon3-plan.md) et [vidéos J3](videos-jalon3.md).
 
 ### Évolution visible de l'interface
 
-Les captures T5 montrent l'interface avant les ajouts du J3 : le menu employé et le menu admin existaient, mais les nouvelles vues de gestion n'étaient pas encore visibles.
+Les captures T5 ont été prises le 12 décembre 2026, en cours de Jalon 3 : le menu admin affichait déjà les vues de gestion des congés, des horaires, des poinçons, des rapports et des banques de vacances.
 
-![Menu employé avant les ajouts J3](captures/T5_menu_employe.png)
+![Menu employé au 12 décembre (en cours de J3)](captures/T5_menu_employe.png)
 
-![Menu admin avant les ajouts J3](captures/T5_menu_admin.png)
+![Menu admin au 12 décembre (en cours de J3)](captures/T5_menu_admin.png)
 
-L'interface J3 montre maintenant une page d'accueil avec les actions de pointage, de congés et de gestion, le formulaire de nouvelle demande et la gestion des poinçons.
+L'interface de fin de J3 montre la page d'accueil avec les actions de pointage, de congés et de gestion, dont la gestion des utilisateurs, le formulaire de nouvelle demande et la gestion des poinçons.
 
-![Accueil VetTime après les ajouts J3](captures/Main_Vet_Conge.jpg)
+![Accueil VetTime après les ajouts J3](captures/Main_Vet_Nouveau.jpg)
 
-![Nouvelle demande de congé après les ajouts J3](captures/Main_Vet_Nouveau.jpg)
+![Nouvelle demande de congé après les ajouts J3](captures/Main_Vet_Conge.jpg)
 
 ![Gestion des poinçons après les ajouts J3](captures/Main_Vet_Gestion.jpg)
 
-Une limite de cet historique doit aussi être nommée : plusieurs PR ont été ouvertes et fusionnées rapidement, et les commits ont parfois été regroupés juste avant l'intégration. Pour le J4, je veux ouvrir les PR plus tôt, attendre la CI verte avant de fusionner et faire des commits plus réguliers au fil du travail.
+Une limite de cet historique doit aussi être nommée : plusieurs PR ont été ouvertes et fusionnées rapidement, et les commits ont parfois été regroupés juste avant l'intégration. Pour le J4, je veux ouvrir les PR plus tôt, attendre la CI verte avant de fusionner et faire des commits plus réguliers au fil du travail. Les corrections apportées entre le 17 et le 28 décembre (récit Git, transcriptions, ADR-007, captures) ont en partie été poussées directement sur `main`, sans PR. C'est la même limite. La finalisation de ce billet est passée par une PR, avec une CI verte avant la fusion.
 
 ### Revue de la gestion des employés
 
@@ -147,7 +145,11 @@ des astérisques et retirait une ligne de transcription dupliquée, tandis que `
 remplaçait le même exemple par `MonMotDePasse` sans retirer cette ligne dupliquée.
 Git ne pouvait pas décider automatiquement laquelle conserver.
 
+Cet incident est survenu le 17 novembre 2026, pendant la préparation du Jalon 2. Je l'analyse ici parce que mon premier récit était inexact. L'incident de la PR #31, plus bas, est survenu pendant le Jalon 3.
+
 ### Commandes utilisées
+
+Ces commandes m'ont été proposées par Hermes ; je les ai exécutées moi-même dans le terminal du serveur.
 
 ```
 git checkout --theirs docs/ia-interactions.md
@@ -172,9 +174,10 @@ commit GitHub `46f921f`. `--theirs` désigne le commit local que Git rejoue, don
 `856b109`. C'est l'inverse du raisonnement qu'on applique pendant un merge.
 
 En utilisant `--theirs`, j'ai donc conservé ma version locale, et non la version
-provenant de GitHub. Sur le moment, je pensais avoir gardé la version de GitHub.
-C'est seulement en relisant l'historique lors de notre audit indépendant du Jalon 3
-que j'ai compris cette subtilité et corrigé mon récit.
+provenant de GitHub. Hermes l'avait pourtant précisé au moment du conflit. Je l'ai
+mal retenu, et dans mon premier brouillon du blogue, j'ai écrit que j'avais gardé
+la version GitHub. C'est en relisant l'historique pendant l'audit du Jalon 3 que
+j'ai compris mon erreur et corrigé ce récit.
 
 ### État après et leçon
 
@@ -235,7 +238,7 @@ une technologie comme HTMX que lorsqu'un besoin concret le justifie.
 
 ## 5. Preuves et transcriptions
 
-- [Transcriptions T1, T6 et T7](transcriptions-ia.md) — trois gists publics anonymisés.
+- [Index des cinq transcriptions publiées](transcriptions-ia.md) (T1, T4, T5, T6, T7) ; trois sont mises en avant ci-dessous.
 - [T1 — Débogage de la CI test / lint / Docker](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)
 - [T6 — Backfill des banques de vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276)
 - [T7 — Désactivation des employés et sessions ouvertes](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880)
@@ -247,8 +250,8 @@ une technologie comme HTMX que lorsqu'un besoin concret le justifie.
 
 Pour montrer que j'ai vérifié le travail de l'IA au lieu de l'accepter aveuglément, je publie trois extraits de session anonymisés. Les mots de passe, courriels de test, adresses IP et chemins locaux ont été retirés ; le `#` et le `%23` sont conservés comme placeholders parce qu'ils sont l'objet de la leçon.
 
-- **[T1 — Débogage de la CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)** : le commit disait « lint+docker », mais GitHub n'affichait qu'un job `test`. Avec l'aide de Hermes, j'ai retracé le problème jusqu'au fichier `ci.yml`. Les vérifications ont montré que le heredoc avait échoué, puis une correction utilisant `printf` a permis de rétablir les trois jobs. Captures : [avant correction](captures/T1_avant_1_job_test.png) · [après correction](captures/T1_apres_3_jobs_verts.png).
-- **[T6 — Backfill des banques de vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276)** : une banque affichait un solde de -22,50 jours. Avec l'aide de Hermes, j'ai vérifié la migration sur une copie réelle et corrigé le backfill pour que les soldes négatifs ne deviennent pas des allocations négatives. La migration n'a pas été lancée sur la base de développement avant validation.
+- **[T1 — Débogage de la CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b)** : le commit disait « lint+docker », mais GitHub n'affichait qu'un job `test`. J'ai signalé que seul le job `test` apparaissait. Hermes a lu le fichier `ci.yml` sur le serveur et posé le diagnostic : le heredoc n'avait pas écrit le fichier. J'ai exécuté la correction `printf` qu'il proposait, poussé le commit, puis vérifié dans GitHub Actions que les trois jobs étaient verts. Captures : [avant correction](captures/T1_avant_1_job_test.png) · [après correction](captures/T1_apres_3_jobs_verts.png).
+- **[T6 — Backfill des banques de vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276)** : j'ai exigé une validation complète avant toute modification de la base (compatibilité, sauvegarde, conservation des données, smoke test). Hermes a testé la migration sur une copie réelle de la table et découvert qu'un solde de -22,50 jours deviendrait une allocation négative. J'ai autorisé uniquement la correction de la ligne du backfill. Hermes l'a appliquée, puis a refait la vérification sur une copie : 10 lignes, somme de 5,50 inchangée, solde négatif conservé. J'ai examiné ces résultats avant d'autoriser la migration sur la base de développement.
 - **[T7 — Désactivation des employés et sessions ouvertes](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880)** : en révisant la gestion des employés, j'ai soulevé le problème des sessions déjà ouvertes après désactivation. Hermes a vérifié que `get_current_user` ne contrôlait pas `actif` et la correction minimale a été ajoutée au contrat M2 avant implémentation.
 
 Ces expériences m'ont appris à demander des preuves concrètes dans le dépôt et à vérifier le comportement réel de l'application avant de considérer une correction comme terminée.
