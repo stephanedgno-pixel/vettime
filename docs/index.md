@@ -17,6 +17,8 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 - [Plan Jalon 3 — checklist et preuves](jalon3-plan.html)
 - [Candidats de blogue J3 — récits de bugs](blogue-j3-candidats.html)
 - [Vidéos J3 — transcriptions filmées](videos-jalon3.html)
+- [Bogue — statuts de journée dans les horaires](bug-horaires-statuts-journee.html)
+- [Conception — approbation des demandes (issue #9)](issue9-approbation-design.html)
 - [Journal des problèmes](problemes.html)
 - [Problèmes d'authentification](problemes-auth.html)
 - [Problèmes d'horaires](problemes-horaire.html)
@@ -24,8 +26,8 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 
 ## Dossier IA et transparence
 
-- [Transcriptions de sessions IA (T1–T4)](transcriptions-ia.html)
-- [Transcriptions publiées (T1, T4 et T5) — section 5 du blogue J3](blogue-j3.html#5-preuves-et-transcriptions)
+- [Index des transcriptions IA — T1, T4, T5, T6 et T7](transcriptions-ia.html)
+- [Transcriptions mises en avant dans le blogue J3 — T1, T6 et T7](blogue-j3.html)
 - [Interactions IA — synthèse et leçons](ia-interactions.html)
 
 ## Documentation
@@ -40,6 +42,12 @@ horaires et congés pour cliniques vétérinaires (projet fil rouge INF1410 — 
 - [ADR-004 — Authentification (sessions httpOnly + bcrypt + CSRF)](adr/adr-004.html)
 - [ADR-005 — Organisation du code](adr/adr-005.html)
 - [ADR-006 — Banques de congés : modèle ledger (proposé)](adr/adr-006.html)
+- [ADR-007 — Banques de vacances J3 : attribution et concurrence](adr/adr-007.html)
+
+## Remises antérieures
+
+- [Remise Jalon 1](remise-jalon1.html)
+- [Remise Jalon 2](remise-jalon2.html) · [PDF Jalon 2](remise-jalon2.pdf)
 
 ## Déploiement
 
