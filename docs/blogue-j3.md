@@ -32,6 +32,22 @@ Preuves concrètes :
 - Correction de la concurrence des congés : tests automatisés dans `tests/test_conges.py` (SQLite/TestClient) et validation manuelle PostgreSQL à deux sessions pendant le développement (aucun incrément de `version` perdu). Le script PostgreSQL n'est pas commité et ne fait pas partie de la CI.
 - [Plan Jalon 3](jalon3-plan.md) et [vidéos J3](videos-jalon3.md).
 
+### Évolution visible de l'interface
+
+Les captures T5 montrent l'interface avant les ajouts du J3 : le menu employé et le menu admin existaient, mais les nouvelles vues de gestion n'étaient pas encore visibles.
+
+![Menu employé avant les ajouts J3](captures/T5_menu_employe.png)
+
+![Menu admin avant les ajouts J3](captures/T5_menu_admin.png)
+
+L'interface J3 montre maintenant une page d'accueil avec les actions de pointage, de congés et de gestion, le formulaire de nouvelle demande et la gestion des poinçons.
+
+![Accueil VetTime après les ajouts J3](captures/Main_Vet_Conge.jpg)
+
+![Nouvelle demande de congé après les ajouts J3](captures/Main_Vet_Nouveau.jpg)
+
+![Gestion des poinçons après les ajouts J3](captures/Main_Vet_Gestion.jpg)
+
 Une limite de cet historique doit aussi être nommée : plusieurs PR ont été ouvertes et fusionnées rapidement, et les commits ont parfois été regroupés juste avant l'intégration. Pour le J4, je veux ouvrir les PR plus tôt, attendre la CI verte avant de fusionner et faire des commits plus réguliers au fil du travail.
 
 ### Revue de la gestion des employés
@@ -94,6 +110,10 @@ SET jours_alloues = CASE WHEN solde_actuel > 0 THEN solde_actuel ELSE 0 END,
 WHERE jours_alloues = 0
   AND solde_actuel <> 0;
 ```
+
+![Correction du backfill dans la migration SQL](captures/Capture_Fix_J3.jpg)
+
+*Capture du fichier `migrations/001_banques_vacances_attribution.sql` corrigé dans l'éditeur : la ligne `CASE WHEN solde_actuel > 0 ... ELSE 0` remplace l'ancien `jours_alloues = solde_actuel`. Le symptôme, la localisation par SQL et ce que j'ai compris sont détaillés ci-dessus.*
 
 Après correction, les 10 banques étaient toujours présentes et la somme des soldes
 était demeurée à **5,50 jours**. Aucun solde n'a été modifié.
