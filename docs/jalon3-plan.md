@@ -7,7 +7,7 @@ Sources : [guide du cours](https://cjauvin.github.io/inf1410-teluq/), `.github/w
 
 - [x] **Application transactionnelle** — auth + création d'utilisateurs + BD SQL : `/login`, `/gestion/utilisateurs/creer`, `app/models.py`, `docs/schema-v1.sql`. Tests : `cd ~/vettime && .venv/bin/pytest -q -p no:cacheprovider` → **60 réussis, 0 échec, 0 ignoré, 2 avertissements** (28 déc. 2026) ; `.venv/bin/ruff check --no-cache .` → `All checks passed`. En CI (sans base de données) : 59 réussis, 1 ignoré (`tests/test_adr404.py`).
 - [x] **CI réelle** — `.github/workflows/ci.yml` lance bien `test`, `lint` et `docker` ; les 3 check-runs des PR #39, #40 et #41 sont `success`.
-- [x] **Historique Git non trivial** — 21 PR fusionnées depuis la remise J2 du 23 novembre 2026 ; commits répartis du 2026-10-29 au 2026-12-28 ; branches de fonctionnalités conservées.
+- [x] **Historique Git non trivial** — 22 PR fusionnées depuis la remise J2 du 23 novembre 2026 ; commits répartis du 2026-10-29 au 2026-12-28 ; branches de fonctionnalités conservées.
 - [x] **Tableau GitHub Projects** — [VetTime](https://github.com/users/stephanedgno-pixel/projects/4) : colonnes `Backlog / Ready / In progress / In review / Done`, 17 issues en `Done`, #12 en `Backlog` (page HTML vérifiée).
 - [x] **Milestones J1–J4** — présentes sur la [page publique](https://github.com/stephanedgno-pixel/vettime/milestones). API vérifiée le 21 déc. 2026 : J1 = 3 fermées, J2 = 6 fermées, J3 = 8 fermées, J4 = 1 ouverte.
 - [x] **Template de PR** — `.github/PULL_REQUEST_TEMPLATE.md` contient Périmètre / Règles validées / Vérifications / Limites / Branche.

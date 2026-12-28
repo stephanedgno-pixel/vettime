@@ -24,7 +24,7 @@ ne pensais pas nécessairement à prendre au début du projet.
 Preuves concrètes :
 
 - Passage de **11 à 13 tables** sans rupture du schéma : [schéma](schema-v1.sql) et [modèles](https://github.com/stephanedgno-pixel/vettime/blob/33aa2f246156ef7cb2b2ace61fd93d3319926c3d/app/models.py#L209-L219).
-- **17 issues fermées** dans le tableau GitHub Projects, dont **11 depuis la remise du Jalon 2** (les issues #13 à #18 ont été fermées le jour de cette remise), et **21 PR fusionnées** depuis le 23 novembre 2026 ; ces deux nombres mesurent des objets différents.
+- **17 issues fermées** dans le tableau GitHub Projects, dont **11 depuis la remise du Jalon 2** (les issues #13 à #18 ont été fermées le jour de cette remise), et **22 PR fusionnées** depuis le 23 novembre 2026 ; ces deux nombres mesurent des objets différents.
 - Board [VetTime](https://github.com/users/stephanedgno-pixel/projects/4) et milestones `J1` à `J4`.
 - Migrations `001` et `002` précédées d'un `pg_dump` et d'un test de restauration isolé.
 - Correction de la concurrence des congés : tests automatisés dans `tests/test_conges.py` (SQLite/TestClient) et validation manuelle PostgreSQL à deux sessions pendant le développement (aucun incrément de `version` perdu). Le script PostgreSQL n'est pas commité et ne fait pas partie de la CI.
