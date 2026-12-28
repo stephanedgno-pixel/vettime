@@ -1,25 +1,25 @@
 # Jalon 3 — Plan et preuves
 
-Checklist des livrables du Jalon 3 (Développement, 15 %), confrontée à l'état réel du dépôt, des gists publics et de GitHub. Dernière vérification : 21 décembre 2026.
+Checklist des livrables du Jalon 3 (Développement, 15 %), confrontée à l'état réel du dépôt, des gists publics et de GitHub. Dernière vérification : 28 décembre 2026.
 Sources : [guide du cours](https://cjauvin.github.io/inf1410-teluq/), `.github/workflows/ci.yml`, API et page HTML GitHub, branche `audit-post-issues` (fusionnée).
 
 ## Exigences vérifiées
 
-- [x] **Application transactionnelle** — auth + création d'utilisateurs + BD SQL : `/login`, `/gestion/utilisateurs/creer`, `app/models.py`, `docs/schema-v1.sql`. Tests : `cd ~/vettime && .venv/bin/pytest -q -p no:cacheprovider` → **60 réussis, 0 échec, 0 ignoré, 2 avertissements** (21 déc. 2026) ; `.venv/bin/ruff check --no-cache .` → `All checks passed`.
-- [x] **CI réelle** — `.github/workflows/ci.yml` lance bien `test`, `lint` et `docker` ; les 3 check-runs des PR #39 et #40 sont `success`.
-- [x] **Historique Git non trivial** — 20 PR fusionnées depuis la remise J2 du 23 novembre 2026 ; commits répartis du 2026-10-29 au 2026-12-16 ; branches de fonctionnalités conservées.
+- [x] **Application transactionnelle** — auth + création d'utilisateurs + BD SQL : `/login`, `/gestion/utilisateurs/creer`, `app/models.py`, `docs/schema-v1.sql`. Tests : `cd ~/vettime && .venv/bin/pytest -q -p no:cacheprovider` → **60 réussis, 0 échec, 0 ignoré, 2 avertissements** (28 déc. 2026) ; `.venv/bin/ruff check --no-cache .` → `All checks passed`.
+- [x] **CI réelle** — `.github/workflows/ci.yml` lance bien `test`, `lint` et `docker` ; les 3 check-runs des PR #39, #40 et #41 sont `success`.
+- [x] **Historique Git non trivial** — 21 PR fusionnées depuis la remise J2 du 23 novembre 2026 ; commits répartis du 2026-10-29 au 2026-12-28 ; branches de fonctionnalités conservées.
 - [x] **Tableau GitHub Projects** — [VetTime — Jalon 3](https://github.com/users/stephanedgno-pixel/projects/4) : colonnes `Backlog / Ready / In progress / In review / Done`, 17 issues en `Done`, #12 en `Backlog` (page HTML vérifiée).
 - [x] **Milestones J1–J4** — présentes sur la [page publique](https://github.com/stephanedgno-pixel/vettime/milestones). API vérifiée le 21 déc. 2026 : J1 = 3 fermées, J2 = 6 fermées, J3 = 8 fermées, J4 = 1 ouverte.
 - [x] **Template de PR** — `.github/PULL_REQUEST_TEMPLATE.md` contient Périmètre / Règles validées / Vérifications / Limites / Branche.
 - [x] **Badges README** — CI, Python 3.11 et PostgreSQL 15 en tête du `README.md`.
 - [x] **Labels `jalon1` à `jalon4`** — présents via l'API GitHub.
 - [x] **ADR** — sept ADR dans `docs/adr/` : [ADR-006 révisée](adr/adr-006.md) (statut `Proposé`, ledger des banques non implémenté) et [ADR-007 acceptée](adr/adr-007.md) (colonnes J3 et concurrence).
-- [x] **Entrée de blogue J3** — [blogue-j3.md](blogue-j3.md) : réussites, bug du backfill, conflit de rebase, si je recommençais, preuves, revue critique M2 (section 6).
-- [x] **Transcriptions publiées** — 3 gists publics anonymisés : [T1 CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b), [T6 backfill vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276), [T7 désactivation employés](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880) ; récapitulatif dans [transcriptions-ia.md](transcriptions-ia.md).
-- [x] **Captures de preuve** — 4 fichiers dans `docs/captures/`, liés depuis la section 6 du blogue.
+- [x] **Entrée de blogue J3** — [blogue-j3.md](blogue-j3.md) : réussites, bug du backfill, conflit de rebase, incident PR #31 / PR #32, interface avant/après, si je recommençais, preuves, revue critique M2 (section 6).
+- [x] **Transcriptions publiées** — 5 gists publics anonymisés dans [transcriptions-ia.md](transcriptions-ia.html) : [T1 CI](https://gist.github.com/stephanedgno-pixel/49eaf733df12c09886674b068c1ad75b), [T4 encodage](https://gist.github.com/stephanedgno-pixel/7c369a767bdc54d3a8c094855a050756), [T5 cookie](https://gist.github.com/stephanedgno-pixel/79db5ec028ddba6a9794173b444d613c), [T6 backfill vacances](https://gist.github.com/stephanedgno-pixel/be9a3da3981e195c04c58cc28a582276), [T7 désactivation employés](https://gist.github.com/stephanedgno-pixel/b20e9cb694ea69ccfc5d03bb1afb4880) ; T1, T6 et T7 sont mis en avant dans le blogue.
+- [x] **Captures de preuve** — 8 fichiers dans `docs/captures/` : interface avant/après, correction du backfill et CI. Liés depuis les sections 1, 2 et 6 du blogue.
 - [x] **Vidéos non répertoriées** — 3 URLs dans [videos-jalon3.md](videos-jalon3.md).
 - [x] **Journal des problèmes** — [problemes.md](problemes.md) avec symptôme / cause / solution / leçon.
-- [ ] **Remise J3** — PDF court à déposer dans l'ENA, avec un lien et une ligne de description par ressource.
+- [ ] **Remise J3** — PDF court préparé hors dépôt, avec un lien et une ligne de description par ressource ; dépôt dans l’ENA à faire par l’étudiant.
 - [x] **Hébergement du blogue** — GitHub Pages est actif et sert `main/docs` ; le blogue J3, l'ADR-006 et le plan J3 sont accessibles. La fusion de `audit-post-issues` dans `main` est terminée.
 
 ## Audit DeepSeek — état des corrections
@@ -35,8 +35,8 @@ Sources : [guide du cours](https://cjauvin.github.io/inf1410-teluq/), `.github/w
 ## Éléments encore ouverts avant remise
 
 1. Le PDF de remise J3 et son dépôt dans l'ENA.
-2. ~~Corriger la section 5 du blogue.~~ Fait : 3 liens Gists publics, placeholders retirés.
-3. ~~Corriger `docs/index.md`.~~ Fait : lien ADR-006 et lien vers les Gists publiés.
+2. ~~Corriger la section 5 du blogue.~~ Fait : 5 transcriptions indexées, 3 mises en avant dans le blogue.
+3. ~~Corriger `docs/index.md`.~~ Fait : ADR-007, T6/T7 et remises J1/J2 ajoutées.
 4. ~~Vérifier l'hébergement du blogue.~~ Fait : GitHub Pages fonctionne ; pages J3 accessibles depuis `main/docs`.
 5. Ajouter le label `dette-technique` et confirmer les compteurs de milestones sur la page HTML.
 6. C1, E3, E5 : soit corriger, soit consigner explicitement comme limites connues.
@@ -46,8 +46,8 @@ Sources : [guide du cours](https://cjauvin.github.io/inf1410-teluq/), `.github/w
 
 ## Priorité
 
-1. ~~Écrire le blogue J3 et publier les transcriptions.~~ Fait : section 6 + 3 gists.
+1. ~~Écrire le blogue J3 et publier les transcriptions.~~ Fait : section 6, 5 gists indexés et 3 mis en avant dans le blogue.
 2. ~~Ajouter ADR-006.~~ Fait : ADR-006 révisée, intégrée dans `main` via la PR #40 ; ADR-007 ajoutée ensuite.
 3. ~~Lier le tableau Projects.~~ Fait dans le README, `docs/index.md` et ce plan.
 4. Corriger les écarts restants (labels/milestones, C1/E3/E5, compte démo).
-5. Produire la remise PDF, puis présenter le tout pour validation.
+5. Déposer la remise PDF dans l'ENA, puis présenter le tout pour validation.
