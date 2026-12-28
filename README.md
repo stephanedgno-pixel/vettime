@@ -221,7 +221,7 @@ itération ultérieure si le temps le permet :
 - **M2** : Modèle SQL (PostgreSQL) + connexion DB
 - **M3** : Authentification + gestion des rôles
 - **M4** : CRUD présences / horaires / congés
-- **M5** : Rapports + gestion multi-clinique
+- **M5** : Rapports avancés (la gestion multi-clinique reste hors MVP)
 - **M6 / J4** : Déploiement public + observabilité Grafana (module 5) — prévu
 
 ---
