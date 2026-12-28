@@ -73,7 +73,7 @@ de congé.
 ## Fonctionnalités MVP
 
 ### Authentification
-- Création de compte _(comptes créés par script de seed ; pas d'auto-inscription ni d'écran admin dédié en MVP)_
+- Création de compte : écran admin `/gestion/utilisateurs` (création et désactivation douce, PR #39) ; pas d'auto-inscription
 - Connexion / Déconnexion
 - Gestion des rôles
 
@@ -221,7 +221,7 @@ itération ultérieure si le temps le permet :
 - **M2** : Modèle SQL (PostgreSQL) + connexion DB
 - **M3** : Authentification + gestion des rôles
 - **M4** : CRUD présences / horaires / congés
-- **M5** : Rapports + gestion multi-clinique
+- **M5** : Rapports avancés (la gestion multi-clinique reste hors MVP)
 - **M6 / J4** : Déploiement public + observabilité Grafana (module 5) — prévu
 
 ---
@@ -262,8 +262,8 @@ lors de la revue mais ne sont pas encore implementes :
 
 - **Historique et mouvements des banques de conges** : le modele actuel conserve
   uniquement un solde (`solde_actuel` dans `banques_vacances` / `banques_maladie`),
-  sans journal des mouvements. Une conception type *ledger* est pressentie mais
-  n est pas encore documentee ni mise en oeuvre. *A venir.*
+  sans journal des mouvements. Une conception type *ledger* est documentee dans
+  l'ADR-006 (statut Propose) mais n est pas mise en oeuvre ; voir l'ADR-007. *A venir.*
 - **Suivi des migrations SQL** : les fichiers `migrations/NNN_*.sql` sont appliques
   manuellement, sans journal (table `schema_migrations` / `alembic_version`) des
   versions deja appliquees. La presence d une migration est verifiee par le schema
