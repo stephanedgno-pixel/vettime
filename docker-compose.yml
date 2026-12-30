@@ -3,23 +3,24 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: appuser
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}
       POSTGRES_DB: vettimedb
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U appuser"]
+      test: ["CMD-SHELL", "pg_isready -U appuser -d vettimedb"]
       interval: 5s
       timeout: 5s
       retries: 5
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://appuser:***@db:5432/vettimedb
+      DATABASE_URL: postgresql+psycopg2://appuser:${POSTGRES_PASSWORD_URL:?POSTGRES_PASSWORD_URL requis}@db:5432/vettimedb
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY requis}
 volumes:
   dbdata:
